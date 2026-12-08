@@ -1,0 +1,75 @@
+---
+// Guía: cuándo la IA le sirve a una pyme y cuándo es humo. Datos de la encuesta nadIA
+// (CEPE Di Tella y Fundar), citados por Mercado. Sin prometer lo que no hicimos.
+import Guia from "../layouts/Guia.astro";
+const fuente = "https://mercado.com.ar/ruta-digital/ia-en-pymes-argentinas-416-ya-la-usa-pero-57-no-mide-impacto";
+---
+
+<Guia
+  title="¿Tu pyme está lista para usar inteligencia artificial? | Gavia"
+  description="Cuándo la inteligencia artificial le sirve a una pyme y cuándo no: tres preguntas antes de pagar una herramienta, dónde suele funcionar y por dónde empezar."
+  titulo="¿Tu pyme está lista para la IA?"
+  tono="Cuándo sirve, cuándo es humo y por dónde empezar, sin vender nada que no haga falta."
+  lead="La inteligencia artificial sirve, pero no hace magia con datos desordenados. Antes de pagar una herramienta, fijate si tu empresa tiene lo que la IA necesita para trabajar."
+  path="/pyme-lista-para-ia"
+  fecha="2026-12-08"
+>
+  <Fragment slot="acciones">
+    <a class="btn" href="#contacto">Preguntanos por tu caso</a>
+    <a class="btn ghost" href="/a-medida-o-enlatado">¿A medida o enlatado?</a>
+  </Fragment>
+
+  <h2>Muchas la usan, pocas saben si les sirve.</h2>
+  <p>
+    El 41,6% de las pymes argentinas ya usa al menos una herramienta de IA. Pero la mayoría de las que la usan
+    <b>no mide su impacto</b>: no sabe si le ahorra tiempo, si le trae clientes o si solo suma una suscripción más.
+  </p>
+  <p class="fuente">
+    Fuente: encuesta nadIA, del CEPE de la Universidad Di Tella y Fundar. Citada por
+    <a href={fuente} target="_blank" rel="noopener">Mercado</a>.
+  </p>
+
+  <h2>Tres preguntas antes de empezar.</h2>
+  <h3>¿Tus datos están en un sistema?</h3>
+  <p>
+    La IA trabaja con lo que encuentra. Si los pedidos están en WhatsApp, el stock en un cuaderno y los clientes en la
+    cabeza de alguien, no tiene de dónde leer. Primero hace falta que la información quede cargada en un lugar.
+  </p>
+  <h3>¿Hay una tarea repetida y concreta?</h3>
+  <p>
+    "Usar IA" no es un objetivo. "Que las facturas de proveedores se carguen solas" sí. Cuanto más concreta y repetida
+    es la tarea, más probable es que la IA ayude.
+  </p>
+  <h3>¿Cómo vas a saber si funcionó?</h3>
+  <p>
+    Antes de empezar, medí lo de hoy: cuánto tiempo lleva la tarea o cuántos errores tiene. Sin ese número, en tres
+    meses no vas a saber si valió la pena.
+  </p>
+
+  <h2>Dónde suele servir.</h2>
+  <ul>
+    <li><b>Leer comprobantes</b>: sacar los datos de facturas o remitos y cargarlos en tu sistema.</li>
+    <li><b>Responder preguntas repetidas</b> de clientes, con información tuya: horarios, precios, estado de un pedido.</li>
+    <li><b>Ordenar mensajes</b>: separar reclamos, pedidos y consultas para que cada uno llegue a quien corresponde.</li>
+    <li><b>Buscar en tus documentos</b>: encontrar una cláusula, un precio viejo o un procedimiento sin leer todo.</li>
+  </ul>
+
+  <h2>Dónde no.</h2>
+  <ul>
+    <li>Cuando el problema real es que los datos no existen o están en papel.</li>
+    <li>En decisiones que necesitan criterio y alguien que se haga cargo.</li>
+    <li>Cuando un error cuesta caro y nadie va a revisar lo que hace.</li>
+  </ul>
+
+  <h2>Por dónde empezar.</h2>
+  <p>
+    Casi siempre, por ordenar: un sistema donde los datos queden cargados. Después, una sola tarea, medida antes y
+    después. Si da resultado, se suma la siguiente. Si querés, lo vemos juntos en la primera charla, que es gratis: te
+    decimos si la IA te sirve hoy o si conviene ordenar primero.
+  </p>
+
+  <p class="cierre">
+    ¿Todavía con todo en Excel? Mirá <a href="/servicios/sistemas-de-gestion-a-medida">sistemas de gestión a medida</a>
+    o <a href="#contacto">contanos qué te gustaría que se haga solo</a>.
+  </p>
+</Guia>

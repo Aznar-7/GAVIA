@@ -2,29 +2,8 @@
 // Guía para la búsqueda "software a medida o enlatado": la respuesta honesta, incluso cuando es
 // que no nos necesitás, y el diagnóstico de cuatro preguntas al final.
 // Sin montos: los precios no se publican (ver PRODUCT.md).
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Cabecera from "../components/Cabecera.astro";
+import Guia from "../layouts/Guia.astro";
 import Diagnostico from "../components/Diagnostico.astro";
-import Contacto from "../components/Contacto.astro";
-import Footer from "../components/Footer.astro";
-import Atajos from "../components/Atajos.astro";
-
-const title = "¿Software a medida o un programa que ya existe? | Gavia";
-const description =
-  "Cómo decidir entre un sistema a medida y un programa enlatado para tu pyme: cuatro preguntas, lo que implica cada camino y un diagnóstico gratis. Te lo dice un estudio de Córdoba.";
-const site = Astro.site!;
-const ld = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: "¿Software a medida o un programa que ya existe?",
-  description,
-  inLanguage: "es-AR",
-  datePublished: "2026-12-08",
-  url: new URL("/a-medida-o-enlatado", site).toString(),
-  author: { "@id": new URL("/#gavia", site).toString() },
-  publisher: { "@id": new URL("/#gavia", site).toString() },
-};
 
 const caminos = [
   {
@@ -48,50 +27,44 @@ const caminos = [
 ];
 ---
 
-<Base title={title} description={description}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
-  <Nav />
-  <main id="contenido">
-    <Cabecera
-      titulo="¿A medida o enlatado?"
-      tono="Cómo decidirlo sin que nadie te venda nada. Te lo dice un estudio que hace software a medida."
-      lead="Si lo que necesitás es lo mismo que necesita cualquier negocio, usá un programa que ya existe. A medida conviene cuando tu forma de trabajar es lo que te diferencia, o cuando los programas que probaste te obligan a hacer todo por fuera."
-      miga={{ href: "/#servicios", label: "Qué hacemos" }}
-    >
-      <a class="btn" href="#diagnostico">Hacer el diagnóstico</a>
-      <a class="btn ghost" href="#contacto">Preguntarnos directo</a>
-    </Cabecera>
+<Guia
+  title="¿Software a medida o un programa que ya existe? | Gavia"
+  description="Cómo decidir entre un sistema a medida y un programa enlatado para tu pyme: cuatro preguntas, lo que implica cada camino y un diagnóstico gratis. Te lo dice un estudio de Córdoba."
+  titulo="¿A medida o enlatado?"
+  tono="Cómo decidirlo sin que nadie te venda nada. Te lo dice un estudio que hace software a medida."
+  lead="Si lo que necesitás es lo mismo que necesita cualquier negocio, usá un programa que ya existe. A medida conviene cuando tu forma de trabajar es lo que te diferencia, o cuando los programas que probaste te obligan a hacer todo por fuera."
+  path="/a-medida-o-enlatado"
+  fecha="2026-12-08"
+>
+  <Fragment slot="acciones">
+    <a class="btn" href="#diagnostico">Hacer el diagnóstico</a>
+    <a class="btn ghost" href="#contacto">Preguntarnos directo</a>
+  </Fragment>
 
-    <section class="section" aria-labelledby="preguntas-title">
-      <div class="wrap read">
-        <h2 id="preguntas-title" data-reveal>Cuatro preguntas para decidir.</h2>
-        <div class="prose">
-          <h3>¿Lo hace igual cualquier negocio?</h3>
-          <p>
-            Facturar, cobrar o liquidar sueldos funciona parecido en todas las empresas, y para eso hay programas
-            probados. Rehacerlo a medida casi nunca conviene. Distinto es tu forma de tomar pedidos, de producir o de
-            atender: si eso es lo que te hace distinto, un programa genérico te va a pedir que lo cambies.
-          </p>
-          <h3>¿Tiene que conectarse con algo?</h3>
-          <p>
-            Si lo nuevo tiene que hablar con tus planillas, con otro programa o con una máquina, preguntá antes si se
-            puede. Muchos programas no dejan, y ahí empieza el trabajo a mano: pasar datos de un lado a otro.
-          </p>
-          <h3>¿Cuánta gente lo va a usar?</h3>
-          <p>
-            Los programas que se pagan por mes suelen cobrar por persona. Con dos usuarios es poco; con quince, la
-            cuota se vuelve un gasto fijo importante. Un sistema a medida no cobra por usuario: lo usa toda la gente que
-            necesites.
-          </p>
-          <h3>¿Ya probaste algo?</h3>
-          <p>
-            Si todavía no probaste ningún programa, probá uno: muchos tienen prueba gratis. Si ya probaste y terminaste
-            haciendo todo en Excel igual, eso te dice algo: tu forma de trabajar no entra en el molde.
-          </p>
-        </div>
-      </div>
-    </section>
+  <h2>Cuatro preguntas para decidir.</h2>
+  <h3>¿Lo hace igual cualquier negocio?</h3>
+  <p>
+    Facturar, cobrar o liquidar sueldos funciona parecido en todas las empresas, y para eso hay programas probados.
+    Rehacerlo a medida casi nunca conviene. Distinto es tu forma de tomar pedidos, de producir o de atender: si eso es
+    lo que te hace distinto, un programa genérico te va a pedir que lo cambies.
+  </p>
+  <h3>¿Tiene que conectarse con algo?</h3>
+  <p>
+    Si lo nuevo tiene que hablar con tus planillas, con otro programa o con una máquina, preguntá antes si se puede.
+    Muchos programas no dejan, y ahí empieza el trabajo a mano: pasar datos de un lado a otro.
+  </p>
+  <h3>¿Cuánta gente lo va a usar?</h3>
+  <p>
+    Los programas que se pagan por mes suelen cobrar por persona. Con dos usuarios es poco; con quince, la cuota se
+    vuelve un gasto fijo importante. Un sistema a medida no cobra por usuario: lo usa toda la gente que necesites.
+  </p>
+  <h3>¿Ya probaste algo?</h3>
+  <p>
+    Si todavía no probaste ningún programa, probá uno: muchos tienen prueba gratis. Si ya probaste y terminaste haciendo
+    todo en Excel igual, eso te dice algo: tu forma de trabajar no entra en el molde.
+  </p>
 
+  <Fragment slot="despues">
     <section class="section tint" aria-labelledby="caminos-title">
       <div class="wrap">
         <div class="sec-head">
@@ -125,40 +98,11 @@ const caminos = [
         </div>
       </div>
     </section>
-
     <Diagnostico />
-    <Contacto />
-  </main>
-  <Footer />
-  <Atajos />
-</Base>
+  </Fragment>
+</Guia>
 
 <style>
-  .read {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 32px clamp(40px, 6vw, 104px);
-    align-items: start;
-  }
-  .read h2 {
-    position: sticky;
-    top: 120px;
-  }
-  .prose {
-    max-width: 65ch;
-  }
-  .prose h3 {
-    margin: 40px 0 12px;
-    font-size: var(--fs-xl);
-  }
-  .prose h3:first-child {
-    margin-top: 0;
-  }
-  .prose p {
-    font-size: var(--fs-lg);
-    line-height: 1.65;
-    color: var(--ink-soft);
-  }
   .caminos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -205,12 +149,8 @@ const caminos = [
     text-decoration-color: var(--signal);
   }
   @media (max-width: 1000px) {
-    .read,
     .caminos {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .read h2 {
-      position: static;
     }
   }
   @media (max-width: 560px) {

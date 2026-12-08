@@ -1,0 +1,117 @@
+---
+// Layout de las guías: cabecera azul, el texto (slot por defecto), secciones extra (slot "despues")
+// y el contacto al final. Un layout es un componente que envuelve la página entera, como Base.
+import Base from "./Base.astro";
+import Nav from "../components/Nav.astro";
+import Cabecera from "../components/Cabecera.astro";
+import Contacto from "../components/Contacto.astro";
+import Footer from "../components/Footer.astro";
+import Atajos from "../components/Atajos.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  titulo: string;
+  tono: string;
+  lead: string;
+  path: string;
+  fecha: string;
+}
+const { title, description, titulo, tono, lead, path, fecha } = Astro.props;
+const site = Astro.site!;
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: titulo,
+  description,
+  inLanguage: "es-AR",
+  datePublished: fecha,
+  url: new URL(path, site).toString(),
+  author: { "@id": new URL("/#gavia", site).toString() },
+  publisher: { "@id": new URL("/#gavia", site).toString() },
+};
+---
+
+<Base title={title} description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <Nav />
+  <main id="contenido">
+    <Cabecera titulo={titulo} tono={tono} lead={lead} miga={{ href: "/#servicios", label: "Qué hacemos" }}>
+      <slot name="acciones" />
+    </Cabecera>
+    <article class="section">
+      <div class="wrap prose">
+        <slot />
+      </div>
+    </article>
+    <slot name="despues" />
+    <Contacto />
+  </main>
+  <Footer />
+  <Atajos />
+</Base>
+
+<style>
+  /* El texto de la guía: una columna de lectura, títulos con aire arriba. */
+  .prose {
+    display: grid;
+    justify-items: start;
+  }
+  .prose > :global(*) {
+    max-width: 68ch;
+  }
+  .prose :global(h2) {
+    margin: clamp(48px, 6vw, 72px) 0 16px;
+    font-size: var(--fs-2xl);
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(h3) {
+    margin: 32px 0 10px;
+    font-size: var(--fs-xl);
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    font-size: var(--fs-lg);
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .prose :global(p + p) {
+    margin-top: 16px;
+  }
+  .prose :global(ol),
+  .prose :global(ul) {
+    display: grid;
+    gap: 12px;
+    margin: 8px 0 0;
+    padding-left: 1.4em;
+  }
+  .prose :global(li::marker) {
+    color: var(--signal-text);
+    font-weight: 700;
+  }
+  .prose :global(b) {
+    color: var(--ink);
+  }
+  .prose :global(a) {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-color: var(--signal);
+  }
+  /* La fuente de cada dato, chica y a la vista. */
+  .prose :global(.fuente) {
+    margin-top: 12px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .prose :global(.fuente a) {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .prose :global(.cierre) {
+    margin-top: clamp(40px, 5vw, 64px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+</style>
