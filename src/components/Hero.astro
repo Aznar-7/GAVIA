@@ -1,593 +1,384 @@
 ---
-// La entrada: "Tu empresa, en orden". Se queda fija mientras bajás y cuenta, en una escena, lo
-// que vendemos: el desorden real de una pyme (el chat de clientes, el Excel roto, el cuaderno y el
-// papelito) se ordena solo en un sistema. Cada cosa vuela a su fila y al final un estado cambia.
-// Todo es un ejemplo y lo dice. Sin JS o con "reducir movimiento": se ve el sistema ya ordenado.
+// La entrada: "La charla". El hero es la primera conversación con el dueño de la pyme.
+// El visitante completa una frase ("Tengo [rubro] y hoy [lo que le pasa]") y Gavia le contesta,
+// en grande, con lo que le armaría. Si el rubro tiene página propia, aparece el link; "Contanos el
+// tuyo" lleva al formulario con la frase escrita. Sin tarjetas ni maquetas: la tipografía es la escena.
+// Sin JS se ve la frase con su primera respuesta y los selectores igual funcionan como formulario.
 import { whatsappUrl } from "../config";
+import { RUBROS } from "../rubros";
 
 const en = Astro.currentLocale === "en";
 const wa = whatsappUrl();
+
+// Rubros: los que tienen página propia la enlazan (solo en español).
+const rubros = en
+  ? [
+      { v: "distribuidora", t: "a distributor" },
+      { v: "comercio", t: "a shop" },
+      { v: "consultorio", t: "a clinic" },
+      { v: "inmobiliaria", t: "a real estate agency" },
+      { v: "fabrica", t: "a factory" },
+      { v: "estudio", t: "a professional firm" },
+    ]
+  : [
+      { v: "distribuidora", t: "una distribuidora" },
+      { v: "comercio", t: "un comercio" },
+      { v: "consultorio", t: "un consultorio" },
+      { v: "inmobiliaria", t: "una inmobiliaria" },
+      { v: "fabrica", t: "una fábrica" },
+      { v: "estudio", t: "un estudio" },
+    ];
+const paginas: Record<string, { href: string; t: string }> = en
+  ? {}
+  : Object.fromEntries(
+      RUBROS.map((r) => [r.slug.replace("software-para-", "").replace(/s$/, ""), { href: `/${r.slug}`, t: r.corto.toLowerCase() }]),
+    );
+
+// Lo que le pasa hoy y lo que le armaríamos.
+const problemas = en
+  ? [
+      { v: "pedidos", t: "orders come in over WhatsApp", r: "We'd build you a portal where customers place orders themselves, and you see every one of them organized." },
+      { v: "stock", t: "stock lives in a spreadsheet", r: "We'd build you a stock system that deducts every sale and tells you when to restock." },
+      { v: "turnos", t: "appointments keep overlapping", r: "We'd build you online booking that never double-books and reminds every customer the day before." },
+      { v: "cobros", t: "I match payments to sales by hand", r: "We'd build you reconciliation that matches every payment to its sale, with fees deducted." },
+      { v: "reportes", t: "reports are copy and paste", r: "We'd build you a report that puts itself together from what you already enter." },
+      { v: "cuaderno", t: "everything is in a notebook", r: "We'd build you one system where everything is recorded, on the computer and on the phone." },
+    ]
+  : [
+      { v: "pedidos", t: "los pedidos llegan por WhatsApp", r: "Te armamos un portal donde tus clientes piden solos y vos ves cada pedido ordenado." },
+      { v: "stock", t: "el stock vive en un Excel", r: "Te armamos un sistema de stock que descuenta cada venta y te avisa cuándo reponer." },
+      { v: "turnos", t: "los turnos se pisan", r: "Te armamos una agenda online que no deja reservar dos veces y le recuerda el turno a cada cliente." },
+      { v: "cobros", t: "cruzo los cobros a mano", r: "Te armamos una conciliación que cruza cada cobro con su venta, con la comisión descontada." },
+      { v: "reportes", t: "los reportes son copiar y pegar", r: "Te armamos un reporte que se arma solo con lo que ya cargás." },
+      { v: "cuaderno", t: "todo está en un cuaderno", r: "Te armamos un sistema donde todo queda cargado, en la compu y en el celular." },
+    ];
+
 const t = en
   ? {
-      h1: "Your business, in order.",
-      tone: "Custom software for small and mid-sized companies.",
-      lead: "Leave the spreadsheets, the WhatsApp threads and the notebook behind. We build the system that fits how you work, and before we start you get in writing what it does, how long it takes and what it costs.",
-      cta: "Tell us about your project",
-      ghost: "See what we do",
+      sr: "Gavia, custom software for small and mid-sized companies.",
+      tengo: "I run",
+      y: "and right now",
+      rubroLabel: "Your type of business",
+      problemaLabel: "What happens today",
+      escrito: "Before we start, you get in writing what it does, how long it takes and what it costs.",
+      cta: "Tell us about yours",
+      ver: "See what we do",
+      paginaPre: "",
       proof: "We're currently building the system for Propier, a real estate agency in Córdoba, Argentina.",
       proofLink: "See our work",
       free: "The first call is free.",
       wa: "Message us on WhatsApp",
-      hoy: "How you work today",
-      manana: "How you could work",
-      aria: "Example: messages, a spreadsheet and a notebook turning into one system",
-      chat: "Customers",
-      msgs: ["Hi! Can you send 3 boxes of flour?", "What about yesterday's order??", "Any slot on Thursday?"],
-      cols: ["Product", "Stock", "Order"],
-      excel: [["Flour 000", "12", "??"], ["Sunflower oil", "#REF!", ""], ["Sugar", "6", "Juan?"]],
-      cuaderno: ["Thu: Martina 10am", "Call Juan (order)", "Restock oil!!"],
-      papelito: "How much flour is left?",
-      sistema: "Your system",
-      ejemplo: "Example",
-      filas: [
-        ["Almacén Sur", "3 boxes of flour", "New order"],
-        ["Flour 000", "12 units", "Restock"],
-        ["Martina G.", "Thu 10:00", "Confirmed"],
-        ["Juan P.", "Order #1043", "On its way"],
-      ],
-      hecho: "Ordered",
-      aviso: "Everything in one place, up to date.",
+      pedido: (r: string, p: string) => `I run ${r} and right now ${p}.`,
     }
   : {
-      h1: "Tu empresa, en orden.",
-      tone: "Software a medida para pymes.",
-      lead: "Dejá el Excel, los mensajes de WhatsApp y el cuaderno. Construimos el sistema que se adapta a cómo trabajás, y antes de empezar te damos por escrito qué hace, cuánto tarda y cuánto cuesta.",
-      cta: "Contanos tu proyecto",
-      ghost: "Ver qué hacemos",
+      sr: "Gavia, software a medida para pymes.",
+      tengo: "Tengo",
+      y: "y hoy",
+      rubroLabel: "Tu rubro",
+      problemaLabel: "Lo que te pasa hoy",
+      escrito: "Antes de empezar te damos por escrito qué hace, cuánto tarda y cuánto cuesta.",
+      cta: "Contanos el tuyo",
+      ver: "Ver qué hacemos",
+      paginaPre: "Mirá cómo lo hacemos para",
       proof: "Hoy estamos construyendo el sistema de Propier, una inmobiliaria de Córdoba.",
       proofLink: "Ver lo que construimos",
       free: "La primera charla es gratis.",
       wa: "Escribinos por WhatsApp",
-      hoy: "Así trabajás hoy",
-      manana: "Así podés trabajar",
-      aria: "Ejemplo: mensajes, una planilla y un cuaderno que se ordenan en un sistema",
-      chat: "Clientes",
-      msgs: ["Hola! me mandás 3 cajas de harina?", "y el pedido de ayer??", "¿Tenés turno el jueves?"],
-      cols: ["Producto", "Stock", "Pedir"],
-      excel: [["Harina 000", "12", "¿?"], ["Aceite girasol", "#¡REF!", ""], ["Azúcar", "6", "¿Juan?"]],
-      cuaderno: ["Jue: Martina 10 hs", "Llamar a Juan (pedido)", "Reponer aceite!!"],
-      papelito: "¿Cuánta harina queda?",
-      sistema: "Tu sistema",
-      ejemplo: "Ejemplo",
-      filas: [
-        ["Almacén Sur", "3 cajas de harina", "Pedido nuevo"],
-        ["Harina 000", "12 unidades", "Reponer"],
-        ["Martina G.", "Jue 10:00", "Confirmado"],
-        ["Juan P.", "Pedido #1043", "En camino"],
-      ],
-      hecho: "Pedido hecho",
-      aviso: "Todo en un lugar, al día.",
+      pedido: (r: string, p: string) => `Tengo ${r} y hoy ${p}.`,
     };
+const datos = {
+  rubros: Object.fromEntries(rubros.map((r) => [r.v, r.t])),
+  problemas: Object.fromEntries(problemas.map((p) => [p.v, { t: p.t, r: p.r }])),
+  paginas,
+  paginaPre: t.paginaPre,
+  pedido: t.pedido("{r}", "{p}"),
+};
+const pagina0 = paginas[rubros[0].v];
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title" data-orden>
-  <div class="pin">
-    <div class="wrap stage">
-      <div class="copy">
-        <h1 id="hero-title">
-          <span class="l"><span>{t.h1}</span></span>
-          <span class="tone">{t.tone}</span>
-        </h1>
-        <p class="lead">{t.lead}</p>
-        <div class="actions">
-          <a class="btn" href="#contacto">{t.cta}</a>
-          <a class="btn secondary" href="#servicios">{t.ghost}</a>
-        </div>
-        <p class="note">
-          {t.proof} <a href="#casos">{t.proofLink}</a>
-          <br />{t.free}
-          {wa && <a href={wa} target="_blank" rel="noopener">{t.wa}</a>}
-        </p>
+<section class="hero" id="top" aria-labelledby="hero-title" data-charla={JSON.stringify(datos)}>
+  <div class="wrap stage">
+    <h1 id="hero-title" class="frase">
+      <span class="sr-only">{t.sr}</span>
+      <span class="l"><span>{t.tengo}</span></span>
+      <label class="pick">
+        <span class="sr-only">{t.rubroLabel}</span>
+        <span class="val" aria-hidden="true" data-val>{rubros[0].t}</span>
+        <select name="rubro" data-rubro>
+          {rubros.map((r) => <option value={r.v}>{r.t}</option>)}
+        </select>
+      </label>
+      <span class="l"><span>{t.y}</span></span>
+      <label class="pick">
+        <span class="sr-only">{t.problemaLabel}</span>
+        <span class="val" aria-hidden="true" data-val>{problemas[0].t}</span><span class="punto" aria-hidden="true">.</span>
+        <select name="problema" data-problema>
+          {problemas.map((p) => <option value={p.v}>{p.t}</option>)}
+        </select>
+      </label>
+    </h1>
+
+    <!-- Abajo, dos columnas: a la izquierda lo que te contestamos; a la derecha, el compromiso y las acciones. -->
+    <div class="abajo">
+      <p class="dice" data-dice aria-live="polite">{problemas[0].r}</p>
+      <div class="pie">
+      <p class="escrito">{t.escrito}</p>
+      <div class="actions">
+        <a class="btn" href="#contacto" data-pedido>{t.cta}</a>
+        <a class="btn ghost" href="#servicios">{t.ver}</a>
+        <a class="rubro-link" href={pagina0?.href ?? "#"} data-pagina hidden={!pagina0}>
+          {t.paginaPre} <span data-pagina-t>{pagina0?.t}</span>
+        </a>
       </div>
-
-      <figure class="scene" role="img" aria-label={t.aria}>
-        <!-- Antes y después, con la línea de rumbo entre los dos: se llena al bajar. -->
-        <div class="when" aria-hidden="true">
-          <span class="w-hoy">{t.hoy}</span>
-          <span class="w-line"><span></span></span>
-          <span class="w-man">{t.manana}</span>
-        </div>
-
-        <div class="desk" aria-hidden="true">
-          <!-- El desorden: cada pieza tiene su lugar, su giro y hacia dónde vuela (--dx, --dy). -->
-          <div class="bit chat" style="--a:0.04; --dx:150px; --dy:60px; --r:-4deg">
-            <div class="chat-head"><span>{t.chat}</span><span class="unread">12</span></div>
-            {t.msgs.map((m, i) => <p class:list={["msg", { me: i === 1 }]}>{m}</p>)}
-          </div>
-
-          <div class="bit sheet-x" style="--a:0.12; --dx:-120px; --dy:40px; --r:3deg">
-            <div class="xl-row xl-head"><span></span><span>A</span><span>B</span><span>C</span></div>
-            <div class="xl-row"><span>1</span>{t.cols.map((c) => <span class="b">{c}</span>)}</div>
-            {
-              t.excel.map((r, i) => (
-                <div class="xl-row">
-                  <span>{i + 2}</span>
-                  {r.map((c) => <span class:list={{ bad: c.startsWith("#") }}>{c}</span>)}
-                </div>
-              ))
-            }
-          </div>
-
-          <div class="bit notebook" style="--a:0.2; --dx:130px; --dy:-90px; --r:-2deg">
-            {t.cuaderno.map((l, i) => <p class:list={{ done: i === 1 }}>{l}</p>)}
-          </div>
-
-          <div class="bit sticky" style="--a:0.28; --dx:-150px; --dy:-110px; --r:6deg">
-            <p>{t.papelito}</p>
-          </div>
-
-          <!-- El orden: el sistema aparece y cada fila llega cuando llega su pieza. -->
-          <div class="system">
-            <div class="sys-bar"><span>{t.sistema}</span><span class="tag">{t.ejemplo}</span></div>
-            <ul>
-              {
-                t.filas.map(([a, b, c], i) => (
-                  <li style={`--ra:${0.42 + i * 0.1}`}>
-                    <span class="a">{a}</span>
-                    <span class="bb">{b}</span>
-                    <span class:list={["chip", { warn: i === 1, wait: i === 0 }]} data-chip={i === 1 ? t.hecho : undefined}>{c}</span>
-                  </li>
-                ))
-              }
-            </ul>
-            <p class="notice"><span class="dot"></span>{t.aviso}</p>
-          </div>
-        </div>
-      </figure>
+      <p class="note">
+        {t.proof} <a href="#casos">{t.proofLink}</a>
+        <br />{t.free}
+        {wa && <a href={wa} target="_blank" rel="noopener">{t.wa}</a>}
+      </p>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  // El recorrido de la escena: --p va de 0 (desorden) a 1 (orden) mientras la entrada está fija.
-  // Todo el movimiento sale de ese número en el CSS; acá solo se mide el scroll.
-  const hero = document.querySelector<HTMLElement>("[data-orden]");
-  const reduce = document.documentElement.classList.contains("reduce");
-  if (hero && !reduce) {
-    hero.classList.add("live");
-    const chip = hero.querySelector<HTMLElement>("[data-chip]")!;
-    const original = chip.textContent!;
-    let raf = 0;
-    let last = -1;
-    const update = () => {
-      raf = 0;
-      const r = hero.getBoundingClientRect();
-      const recorrido = r.height - innerHeight + 72;
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, recorrido)));
-      if (p === last) return;
-      last = p;
-      hero.style.setProperty("--p", p.toFixed(4));
-      hero.classList.toggle("ordered", p > 0.55);
-      // Al final, el stock que faltaba se pide solo.
-      const hecho = p > 0.88;
-      chip.textContent = hecho ? chip.dataset.chip! : original;
-      chip.classList.toggle("warn", !hecho);
+  import { pedirContacto } from "../config";
+  // La charla: cada vez que el visitante cambia una parte de la frase, Gavia reescribe su respuesta.
+  const hero = document.querySelector<HTMLElement>("[data-charla]");
+  if (hero) {
+    const d = JSON.parse(hero.dataset.charla!) as {
+      rubros: Record<string, string>;
+      problemas: Record<string, { t: string; r: string }>;
+      paginas: Record<string, { href: string; t: string }>;
+      paginaPre: string;
+      pedido: string;
     };
-    addEventListener("scroll", () => (raf ||= requestAnimationFrame(update)), { passive: true });
-    addEventListener("resize", () => (raf ||= requestAnimationFrame(update)));
-    update();
+    const rubro = hero.querySelector<HTMLSelectElement>("[data-rubro]")!;
+    const problema = hero.querySelector<HTMLSelectElement>("[data-problema]")!;
+    const dice = hero.querySelector<HTMLElement>("[data-dice]")!;
+    const pagina = hero.querySelector<HTMLAnchorElement>("[data-pagina]")!;
+    const paginaT = hero.querySelector<HTMLElement>("[data-pagina-t]")!;
+
+    const responder = () => {
+      dice.textContent = d.problemas[problema.value].r;
+      dice.classList.remove("nueva");
+      void dice.offsetWidth; // reinicia la animación si cambia dos veces seguidas
+      dice.classList.add("nueva");
+      const p = d.paginas[rubro.value];
+      pagina.hidden = !p;
+      if (p) {
+        pagina.href = p.href;
+        paginaT.textContent = p.t;
+      }
+    };
+
+    // Lo que se ve es el texto elegido (puede ocupar varias líneas); el select nativo, invisible
+    // encima, sigue siendo el control real: teclado, lector de pantalla y menú del celular.
+    [rubro, problema].forEach((s) => {
+      const val = s.parentElement!.querySelector<HTMLElement>("[data-val]")!;
+      s.addEventListener("change", () => {
+        val.textContent = s.selectedOptions[0].text;
+        responder();
+      });
+    });
+
+    // "Contanos el tuyo": el formulario recibe la frase como la armó el visitante.
+    hero.querySelector("[data-pedido]")!.addEventListener("click", (e) => {
+      e.preventDefault();
+      pedirContacto(
+        d.pedido.replace("{r}", d.rubros[rubro.value]).replace("{p}", d.problemas[problema.value].t),
+      );
+    });
   }
 </script>
 
 <style>
-  /* Sin JS (o con "reducir movimiento") la escena queda en su estado final: ordenada. */
   .hero {
-    --p: 1;
     position: relative;
     z-index: 1;
-    background: var(--paper);
-    color: var(--ink);
-  }
-  /* Con JS, la entrada mide dos pantallas y media: la de adentro queda fija mientras se ordena. */
-  .hero.live {
-    --p: 0;
-    height: 250vh;
-  }
-  .pin {
     display: grid;
     align-items: center;
     min-height: calc(100svh - 72px);
-  }
-  .hero.live .pin {
-    position: sticky;
-    top: 72px;
-    height: calc(100svh - 72px);
-    overflow: clip;
+    background: var(--navy);
+    color: var(--on-navy);
   }
   .stage {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 40px clamp(40px, 5vw, 88px);
-    align-items: center;
-    padding-block: clamp(32px, 5vh, 64px);
+    gap: clamp(28px, 4.5vh, 48px);
+    padding-block: clamp(40px, 7vh, 96px);
   }
-  .copy {
-    display: grid;
-    gap: 22px;
-    justify-items: start;
-  }
-  h1 {
-    font-size: clamp(2.75rem, 5.4vw, 5.2rem);
+
+  /* La frase: tipografía grande, las partes elegibles en naranja con su subrayado. */
+  .frase {
+    max-width: 17em;
+    font-size: clamp(2.6rem, 5.8vw, 5.6rem);
     font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
-  h1 .l {
-    display: block;
+  .l {
+    display: inline-block;
     overflow: hidden;
+    vertical-align: top;
     padding-bottom: 0.1em;
     margin-bottom: -0.1em;
   }
-  h1 .l > span {
-    display: block;
+  .l > span {
+    display: inline-block;
   }
-  .tone {
-    display: block;
-    margin-top: 0.45em;
-    font-size: 0.42em;
+  /* La parte elegible: el texto en naranja con su subrayado y, encima, el select invisible. */
+  .pick {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    color: var(--signal);
+    cursor: pointer;
+    transition: color 200ms var(--ease-out);
+  }
+  .pick:hover {
+    color: var(--signal-hover);
+  }
+  .val {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+    text-decoration-skip-ink: none;
+  }
+  .pick select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px; /* evita el zoom automático de iOS al tocar */
+  }
+  .pick:focus-within {
+    outline: 2px solid var(--signal);
+    outline-offset: 6px;
+    border-radius: 4px;
+  }
+  .punto {
+    color: var(--on-navy);
+  }
+
+  .abajo {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 32px clamp(40px, 6vw, 104px);
+    align-items: start;
+  }
+  /* La respuesta: Gavia contesta en grande, en blanco. */
+  .dice {
+    max-width: 24ch;
+    font-size: var(--fs-2xl);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.22;
     letter-spacing: -0.02em;
-    color: var(--ink-soft);
+    color: var(--on-navy);
+    text-wrap: pretty;
   }
-  .lead {
-    max-width: 48ch;
+  .escrito {
+    max-width: 40ch;
     font-size: var(--fs-lead);
     line-height: 1.5;
-    color: var(--ink-soft);
+    color: var(--paper-soft);
+  }
+
+  .pie {
+    display: grid;
+    gap: 22px;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 4px;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+    color: var(--on-navy);
+  }
+  @media (hover: hover) {
+    .ghost:hover {
+      background: rgb(255 255 255 / 0.1);
+    }
+  }
+  .rubro-link {
+    padding-block: 12px;
+    font-weight: 600;
+    color: var(--on-navy);
+    text-decoration-color: var(--signal);
   }
   .note {
     font-size: var(--fs-sm);
-    color: var(--muted);
+    color: var(--paper-soft);
   }
   .note a {
     display: inline-block;
     margin-block: -12px;
     padding-block: 12px;
     font-weight: 700;
-    color: var(--ink);
-    text-decoration-color: var(--signal);
+    color: var(--on-navy);
   }
 
-  /* ---------- La escena ---------- */
-  .scene {
-    display: grid;
-    gap: 20px;
-    margin: 0;
+  /* Movimiento: al cargar, la frase sube palabra por palabra; después, solo responde al visitante. */
+  :global(html.js:not(.reduce)) .l > span {
+    animation: line-up 900ms var(--ease-out) both;
   }
-  .when {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--muted);
+  :global(html.js:not(.reduce)) .l:nth-of-type(3) > span {
+    animation-delay: 140ms;
   }
-  .w-line {
-    position: relative;
-    flex: 1;
-    height: 2px;
-    background: var(--line-strong);
+  :global(html.js:not(.reduce)) .pick {
+    animation: fade 700ms var(--ease-out) 260ms both;
   }
-  .w-line span {
-    position: absolute;
-    inset: 0;
-    background: var(--signal);
-    transform: scaleX(var(--p));
-    transform-origin: left;
-  }
-  .w-hoy {
-    color: var(--ink);
-  }
-  .ordered .w-hoy {
-    color: var(--muted);
-  }
-  .ordered .w-man {
-    color: var(--ink);
-  }
-
-  /* El escritorio: todas las piezas en la misma caja, una encima de otra. */
-  .desk {
-    position: relative;
-    height: clamp(380px, 54vh, 520px);
-  }
-  /* Avance de cada pieza: 0 en su lugar, 1 cuando ya llegó al sistema. Empieza en --a. */
-  .bit {
-    --k: clamp(0, (var(--p) - var(--a)) / 0.32, 1);
-    position: absolute;
-    border-radius: var(--radius-sm);
-    background: #fff;
-    color: #12243a;
-    font-size: var(--fs-sm);
-    box-shadow: 0 1px 2px rgb(18 36 58 / 0.1), 0 14px 32px rgb(18 36 58 / 0.14);
-    transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k)))
-      rotate(calc(var(--r) * (1 - var(--k)))) scale(calc(1 - var(--k) * 0.35));
-    /* Se apaga antes de llegar: cuando aparece el sistema, el desorden ya se fue. */
-    opacity: calc(1 - var(--k) * 1.5);
-    will-change: transform, opacity;
-  }
-  .chat {
-    top: 2%;
-    left: 0;
-    width: 46%;
-    padding: 12px 14px 14px;
-  }
-  .chat-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-    border-bottom: 1px solid rgb(18 36 58 / 0.1);
-    font-weight: 700;
-  }
-  .unread {
-    min-width: 24px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: #1e7a4f;
-    color: #fff;
-    font-size: var(--fs-xs);
-    text-align: center;
-  }
-  .msg {
-    width: fit-content;
-    max-width: 90%;
-    margin-top: 6px;
-    padding: 6px 10px;
-    border-radius: 10px 10px 10px 2px;
-    background: #f1f4f7;
-    line-height: 1.35;
-  }
-  .msg.me {
-    margin-left: auto;
-    border-radius: 10px 10px 2px 10px;
-    background: #e6f2ec;
-  }
-  .sheet-x {
-    top: 6%;
-    right: 0;
-    width: 48%;
-    overflow: hidden;
-    font-size: var(--fs-xs);
-  }
-  .xl-row {
-    display: grid;
-    grid-template-columns: 22px 1.6fr 1fr 1fr;
-  }
-  .xl-row span {
-    padding: 5px 7px;
-    border-right: 1px solid rgb(18 36 58 / 0.1);
-    border-bottom: 1px solid rgb(18 36 58 / 0.1);
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .xl-row span:first-child,
-  .xl-head span {
-    background: #f1f4f7;
-    color: rgb(18 36 58 / 0.55);
-    text-align: center;
-  }
-  .xl-row .b {
-    font-weight: 700;
-  }
-  .xl-row .bad {
-    background: #fdece3;
-    color: #b3261e;
-    font-weight: 700;
-  }
-  /* El cuaderno: renglones y margen, con una tarea tachada a mano. */
-  .notebook {
-    bottom: 6%;
-    left: 6%;
-    width: 40%;
-    padding: 10px 14px 12px 34px;
-    background:
-      linear-gradient(90deg, transparent 24px, rgb(179 38 30 / 0.35) 24px 25px, transparent 25px),
-      repeating-linear-gradient(#fffdf7 0 25px, rgb(18 36 58 / 0.12) 25px 26px);
-    line-height: 26px;
-  }
-  .notebook p {
-    font-style: italic;
-  }
-  .notebook .done {
-    text-decoration: line-through;
-    text-decoration-color: #b4461a;
-    text-decoration-thickness: 2px;
-  }
-  .sticky {
-    bottom: 10%;
-    right: 8%;
-    width: 30%;
-    padding: 16px;
-    border-radius: 2px;
-    background: #fdece3;
-    font-weight: 700;
-    font-size: var(--fs-md);
-    line-height: 1.3;
-  }
-
-  /* El sistema: aparece en el centro y se llena fila por fila. */
-  .system {
-    --w: clamp(0, (var(--p) - 0.3) / 0.2, 1);
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(100%, 540px);
-    overflow: hidden;
-    border-radius: var(--radius-sm);
-    background: #fff;
-    color: #12243a;
-    font-size: var(--fs-md);
-    box-shadow: 0 2px 4px rgb(18 36 58 / 0.12), 0 30px 64px rgb(18 36 58 / 0.22);
-    opacity: var(--w);
-    transform: translate(-50%, -50%) scale(calc(0.92 + var(--w) * 0.08));
-  }
-  .sys-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 18px;
-    border-bottom: 2px solid #12243a;
-    font: 600 var(--fs-lg) / 1.2 var(--display);
-  }
-  .tag {
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: rgb(18 36 58 / 0.08);
-    font: 600 var(--fs-xs) / 1.5 var(--body);
-  }
-  .system ul {
-    margin: 0;
-    padding: 0 18px;
-    list-style: none;
-  }
-  .system li {
-    --row: clamp(0, (var(--p) - var(--ra)) / 0.1, 1);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 14px;
-    align-items: center;
-    padding: 15px 0;
-    border-bottom: 1px solid rgb(18 36 58 / 0.1);
-    opacity: var(--row);
-    transform: translateX(calc((1 - var(--row)) * -14px));
-  }
-  .system li:last-child {
-    border-bottom: 0;
-  }
-  .system .a {
-    font-weight: 600;
-  }
-  .system .bb {
-    color: rgb(18 36 58 / 0.68);
-    white-space: nowrap;
-  }
-  .chip {
-    min-width: 104px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: #e6f2ec;
-    color: #1e7a4f;
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    text-align: center;
-    transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
-  }
-  .chip.warn {
-    background: #fdece3;
-    color: #b4461a;
-  }
-  .chip.wait {
-    background: #f1f4f7;
-    color: #12243a;
-  }
-  .notice {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 18px;
-    background: #f1f4f7;
-    color: rgb(18 36 58 / 0.82);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-  }
-  .dot {
-    width: 7px;
-    height: 7px;
-    background: #1e7a4f;
-  }
-
-  /* Al cargar: el título sube y las piezas caen sobre el escritorio, una tras otra. */
-  :global(html.js:not(.reduce)) h1 .l > span {
-    animation: line-up 900ms var(--ease-out) 80ms both;
-  }
-  :global(html.js:not(.reduce)) .bit {
-    animation: drop 800ms var(--ease-out) both;
-    animation-delay: calc(200ms + var(--a) * 1500ms);
+  :global(html.js:not(.reduce)) .dice:global(.nueva) {
+    animation: write 700ms var(--ease-out) both;
   }
   @keyframes line-up {
     from {
       transform: translateY(105%);
     }
   }
-  /* "translate" aparte de "transform": no pisa el recorrido que maneja el scroll. */
-  @keyframes drop {
+  @keyframes fade {
     from {
       opacity: 0;
-      translate: 0 -40px;
+    }
+  }
+  /* La respuesta se escribe de izquierda a derecha, renglón por renglón a la vez. */
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+      opacity: 0.4;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
     }
   }
 
   @media (max-width: 1000px) {
-    .stage {
+    .abajo {
       grid-template-columns: minmax(0, 1fr);
-      align-content: center;
-      gap: 28px;
-      padding-block: 24px;
-    }
-    .hero.live {
-      height: 220vh;
-    }
-    .copy {
-      gap: 14px;
-    }
-    h1 {
-      font-size: clamp(2.4rem, 9vw, 4rem);
-    }
-    .lead {
-      font-size: var(--fs-md);
-    }
-    .note {
-      display: none;
-    }
-    .desk {
-      height: clamp(300px, 42vh, 420px);
     }
   }
   @media (max-width: 640px) {
+    .frase {
+      font-size: clamp(2.1rem, 9.6vw, 3rem);
+    }
+    /* En el celular cada parte elegible va en su renglón, para que el toque sea cómodo. */
+    .pick {
+      display: block;
+      width: fit-content;
+    }
     .actions {
       display: grid;
       width: 100%;
     }
-    .actions .secondary {
-      display: none;
-    }
-    .lead {
-      display: none;
-    }
-    .system .bb {
-      display: none;
-    }
-    .chat {
-      width: 58%;
-    }
-    .sheet-x {
-      width: 56%;
-      top: 34%;
-    }
-    .notebook {
-      width: 52%;
-    }
-    .sticky {
-      width: 40%;
-      bottom: 2%;
+    .rubro-link {
+      text-align: center;
     }
   }
 </style>
