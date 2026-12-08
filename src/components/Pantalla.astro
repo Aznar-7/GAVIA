@@ -140,12 +140,12 @@ const tono = (chip: string) => (malos.includes(chip) ? "chip warn" : "chip");
     font-size: var(--fs-xs);
     font-weight: 600;
   }
-  /* El cuadradito de la marca, latiendo: el sistema está andando. */
+  /* El cuadradito de la marca, en verde y latiendo: el sistema está andando. */
   .dot {
     flex: none;
     width: 7px;
     height: 7px;
-    background: var(--signal);
+    background: #1e7a4f;
   }
 
   :global(html.js:not(.reduce)) li {
@@ -196,13 +196,10 @@ const tono = (chip: string) => (malos.includes(chip) ? "chip warn" : "chip");
       clip-path: inset(0 0 0 0);
     }
   }
+  /* Solo opacidad: el navegador lo resuelve sin repintar la página. */
   @keyframes late {
-    0% {
-      box-shadow: 0 0 0 0 rgb(240 106 42 / 0.5);
-    }
-    70%,
-    100% {
-      box-shadow: 0 0 0 7px rgb(240 106 42 / 0);
+    50% {
+      opacity: 0.3;
     }
   }
   @media (max-width: 480px) {

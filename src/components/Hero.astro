@@ -2,9 +2,8 @@
 // Primera pantalla, en el azul de la marca. A la izquierda, qué somos y qué hacemos en una frase.
 // A la derecha, lo que nos diferencia hecho objeto: la propuesta escrita que te llevás antes de
 // que construyamos nada. Se firma sola al cargar. Es un ejemplo y dice que lo es.
-import { TEAM, whatsappUrl } from "../config";
+import { whatsappUrl } from "../config";
 const wa = whatsappUrl();
-const nombres = `${TEAM.slice(0, -1).map((m) => m.nombre.split(" ")[0]).join(", ")} o ${TEAM.at(-1)!.nombre.split(" ")[0]}`;
 const etapas = [
   ["Pedidos y clientes", "3 semanas"],
   ["Stock y alertas", "3 semanas"],
@@ -18,20 +17,21 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
   <div class="wrap inner">
     <div class="copy">
       <h1 id="hero-title">
-        <span class="l" style="--i:0"><span>Si tiene solución,</span></span>
-        <span class="l" style="--i:1"><span>la construimos.</span></span>
-        <span class="tone rise" style="--i:2">Software y tecnología a medida para lo que hoy traba tu empresa.</span>
+        <span class="l"><span>Antes de construir,</span></span>
+        <span class="l"><span>te lo damos por escrito.</span></span>
+        <span class="tone">Software a medida para lo que hoy traba tu empresa.</span>
       </h1>
-      <p class="lead rise" style="--i:3">
-        Desde reemplazar un Excel hasta automatizar un proceso o conectar tus máquinas. Antes de construir, te damos por
-        escrito qué vas a recibir y cuánto cuesta.
+      <p class="lead">
+        Qué vas a recibir, en cuánto tiempo y cuánto cuesta, antes de escribir una línea de código. Desde reemplazar un
+        Excel hasta automatizar un proceso o conectar tus máquinas, para pymes de Córdoba y de todo el país.
       </p>
-      <div class="actions rise" style="--i:4">
+      <div class="actions">
         <a class="btn" href="#contacto">Contanos tu proyecto</a>
         <a class="btn ghost" href="#servicios">Ver qué hacemos</a>
       </div>
-      <p class="note rise" style="--i:5">
-        La primera charla es gratis. Te responde {nombres} en menos de un día hábil.
+      <p class="note">
+        Hoy estamos construyendo el sistema de Propier, una inmobiliaria de Córdoba. <a href="#casos">Ver lo que construimos</a>
+        <br />La primera charla es gratis.
         {wa && <a href={wa} target="_blank" rel="noopener">Escribinos por WhatsApp</a>}
       </p>
     </div>
@@ -88,7 +88,7 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     justify-items: start;
   }
   h1 {
-    font-size: clamp(2.75rem, 6.2vw, 5.75rem);
+    font-size: clamp(2.5rem, 4.9vw, 4.6rem);
     font-weight: 600;
     line-height: 1.04;
     letter-spacing: -0.035em;
@@ -141,7 +141,6 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
   .note a {
     display: inline-block;
     margin-block: -12px;
-    margin-left: 4px;
     padding-block: 12px;
     font-weight: 700;
     color: var(--on-navy);
@@ -221,7 +220,7 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     border-bottom: 1px solid var(--raya);
     font-weight: 600;
   }
-  /* El cuadradito naranja del logo, como viñeta. */
+  /* El cuadradito del logo, como viñeta, en la tinta del papel: el naranja queda para la acción. */
   .inc li {
     display: flex;
     align-items: baseline;
@@ -232,7 +231,7 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     flex: none;
     width: 7px;
     height: 7px;
-    background: var(--signal);
+    background: var(--tinta);
     translate: 0 -1px;
   }
   .sign {
@@ -263,37 +262,9 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     font-weight: 600;
   }
 
-  /* Entrada: el título sube línea por línea, la hoja se apoya y al final se firma. */
-  :global(html.js:not(.reduce)) h1 .l > span {
-    animation: line-up 1000ms var(--ease-out) both;
-    animation-delay: calc(120ms + var(--i) * 110ms);
-  }
-  :global(html.js:not(.reduce)) .rise {
-    animation: rise 900ms var(--ease-out) both;
-    animation-delay: calc(120ms + var(--i) * 110ms);
-  }
-  :global(html.js:not(.reduce)) .sheet {
-    animation: lay 1100ms var(--ease-out) 240ms both;
-  }
+  /* Un solo gesto al cargar: Gavia firma la propuesta. Todo lo demás está quieto y visible. */
   :global(html.js:not(.reduce)) .sign path {
-    animation: sign 1100ms cubic-bezier(0.65, 0, 0.35, 1) 1100ms both;
-  }
-  @keyframes line-up {
-    from {
-      transform: translateY(105%);
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
-  @keyframes lay {
-    from {
-      opacity: 0;
-      transform: translateY(32px) rotate(1deg);
-    }
+    animation: sign 1100ms cubic-bezier(0.65, 0, 0.35, 1) 500ms both;
   }
   @keyframes sign {
     from {
@@ -310,7 +281,7 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
       padding-top: 32px;
     }
     h1 {
-      font-size: clamp(2.75rem, 5vw, 4.5rem);
+      font-size: clamp(2.5rem, 4.2vw, 3.8rem);
     }
     .copy {
       gap: 16px;
@@ -321,7 +292,7 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
       grid-template-columns: minmax(0, 1fr);
     }
     h1 {
-      font-size: clamp(2.75rem, 8.6vw, 5rem);
+      font-size: clamp(2.5rem, 7vw, 4rem);
     }
     .sheet {
       max-width: 560px;
