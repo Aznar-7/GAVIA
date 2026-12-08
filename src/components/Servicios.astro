@@ -5,7 +5,7 @@ import { SERVICIOS as servicios } from "../servicios";
 import { RUBROS } from "../rubros";
 ---
 
-<section class="section tint" id="servicios" aria-labelledby="servicios-title">
+<section class="section" id="servicios" aria-labelledby="servicios-title">
   <div class="wrap layout">
     <div class="sec-head">
       <h2 id="servicios-title" data-reveal>Qué hacemos.</h2>
@@ -40,16 +40,6 @@ import { RUBROS } from "../rubros";
   </div>
 </section>
 
-<script>
-  import { pedirContacto } from "../config";
-  // Con JS, el link además deja el pedido escrito. Sin JS, igual lleva al formulario.
-  document.querySelectorAll<HTMLAnchorElement>("[data-pedir]").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      pedirContacto(`Me interesa: ${a.dataset.pedir}`);
-    }),
-  );
-</script>
 
 <style>
   .layout {
