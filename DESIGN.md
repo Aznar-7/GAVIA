@@ -94,7 +94,7 @@ La seriedad sale de la calma: blanco y gris azulado alternados por sección, una
 
 La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" y la línea de rumbo; no en la decoración.
 
-**Movimiento:** sin pantalla de carga; títulos que suben línea por línea; apariciones suaves al entrar en pantalla (`data-reveal`); todo lo tocable se hunde apenas al tocarlo. En el celular, la línea de rumbo también avanza con el scroll. Todo visible sin JS y quieto con "reducir movimiento".
+**Movimiento:** sin pantalla de carga y sin apariciones genéricas: todo está visible desde el primer momento. Solo se mueve lo que significa algo: la firma de la propuesta, el filete de cada servicio y la línea de rumbo que se trazan, el dictamen que se escribe y la pantalla que cambia en vivo. Todo lo tocable se hunde apenas al tocarlo. En el celular, la línea de rumbo también avanza con el scroll. Todo visible sin JS y quieto con "reducir movimiento".
 
 **Key Characteristics:**
 - Secciones blancas y gris azulado (#f1f4f7) alternadas: el ritmo lo dan los fondos, no los filetes.
@@ -124,7 +124,7 @@ La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" 
 - **Peligro** (danger): campo inválido.
 
 ### Named Rules
-**The One Orange Rule.** En cada pantalla hay una sola acción naranja. El naranja nunca es fondo de sección ni color de títulos.
+**The One Orange Rule.** En cada pantalla hay una sola acción naranja. El naranja nunca es fondo de sección, color de títulos ni viñeta o numeral: esos van en tinta o gris. Fuera de la acción, solo lo llevan la línea de rumbo, la firma y la línea "Vos" del acta.
 
 ## Typography
 
@@ -146,7 +146,7 @@ La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" 
 
 Contenedor de hasta 1600px con margen lateral fluido. Cada sección abre con título y bajada a la izquierda (máximo 760px de ancho) y después el contenido. Las secciones alternan fondo blanco y gris azulado:
 
-Hero (azul) → ¿Te suena alguna? (blanco) → Qué hacemos (gris) → Diagnóstico (blanco) → Cómo trabajamos (azul marino, fijo) → Lo que firmamos (gris) → Lo que ya construimos (blanco) → Equipo (gris) → Preguntas (blanco) → Contacto (gris) → pie azul marino.
+Hero (azul) → ¿Te suena alguna? (blanco) → Lo que construimos (gris) → Qué hacemos (blanco) → Cómo trabajamos (azul marino, fijo) → Lo que firmamos (gris) → Diagnóstico (blanco) → Equipo (gris) → Preguntas (blanco) → Contacto (gris) → pie azul marino. La prueba real va en el segundo scroll.
 
 El texto vive en el contenedor (hasta 1600px); las imágenes del hero y las secciones azul marino van de borde a borde.
 
@@ -182,7 +182,7 @@ Fondo blanco, borde de 1px `line`, radio 12px, padding 28px. Sombra solo en las 
 Borde de 1px `line-strong`, radio 8px, alto mínimo 48px. Foco: borde azul marino y anillo naranja suave. Error: borde y mensaje en rojo.
 
 ### Navigation
-Barra fija blanca con filete inferior al bajar. Logo a la izquierda; Servicios, Cómo trabajamos, Proyectos, Equipo y Preguntas; botón "Contanos tu proyecto", que pasa a secundario si hay otra acción naranja a la vista. En el celular: logo y menú; la acción va en la barra fija de abajo, que se esconde en las mismas condiciones.
+Barra fija azul de marca con filete inferior al bajar. Logo a la izquierda; Casos, Qué hacemos, Cómo trabajamos, Condiciones y Equipo, en el orden de la página; botón "Contanos tu proyecto", que pasa a secundario si hay otra acción naranja a la vista. En el celular: logo y menú; la acción va en la barra fija de abajo, que se esconde en las mismas condiciones.
 
 ### Marca
 "G de recorrido" con el punto de paso cuadrado naranja y la palabra "gavia" en minúscula.
