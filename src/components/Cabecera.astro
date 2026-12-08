@@ -23,10 +23,10 @@ const { titulo, tono, lead, miga, pantalla } = Astro.props;
     </nav>
     <h1 id="page-title">
       <span class="l"><span>{titulo}</span></span>
-      <span class="tone rise">{tono}</span>
+      <span class="tone">{tono}</span>
     </h1>
-    <p class="lead rise" style="--i:1">{lead}</p>
-    <div class="actions rise" style="--i:2"><slot /></div>
+    <p class="lead">{lead}</p>
+    <div class="actions"><slot /></div>
   </div>
   {pantalla && <div class="visual"><Pantalla d={pantalla} /></div>}
   </div>
@@ -45,15 +45,6 @@ const { titulo, tono, lead, miga, pantalla } = Astro.props;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 40px clamp(40px, 6vw, 104px);
     align-items: center;
-  }
-  :global(html.js:not(.reduce)) .visual {
-    animation: lay 1100ms var(--ease-out) 240ms both;
-  }
-  @keyframes lay {
-    from {
-      opacity: 0;
-      transform: translateY(32px) rotate(1deg);
-    }
   }
   .inner {
     display: grid;
@@ -122,24 +113,6 @@ const { titulo, tono, lead, miga, pantalla } = Astro.props;
   @media (hover: hover) {
     .actions :global(.ghost:hover) {
       background: rgb(255 255 255 / 0.1);
-    }
-  }
-  :global(html.js:not(.reduce)) h1 .l > span {
-    animation: line-up 1000ms var(--ease-out) 120ms both;
-  }
-  :global(html.js:not(.reduce)) .rise {
-    animation: rise 900ms var(--ease-out) both;
-    animation-delay: calc(230ms + var(--i, 0) * 110ms);
-  }
-  @keyframes line-up {
-    from {
-      transform: translateY(105%);
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
     }
   }
   @media (max-width: 1000px) {

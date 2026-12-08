@@ -1,37 +1,51 @@
 ---
 // Qué vendemos: cada servicio se nombra por lo que le resuelve al dueño, con su categoría al lado
 // para quien la busque así. "Consultar por esto" lleva al formulario con el pedido escrito.
-import { SERVICIOS as servicios } from "../servicios";
+import { SERVICIOS } from "../servicios";
+const en = Astro.currentLocale === "en";
+// En inglés no hay páginas por servicio: el título no lleva link.
+const servicios = en
+  ? [
+      { slug: "", t: "Get your business organized", tipo: "Management systems", d: "Stock, orders, appointments, customers or billing in one place, with what each person on your team needs to see." },
+      { slug: "", t: "Serve your customers better", tipo: "Websites, web and mobile apps", d: "A site, a portal or an app so customers can find you, order or book without having to call." },
+      { slug: "", t: "Take tasks off your plate", tipo: "Integrations and automation", d: "We connect the tools you already use and automate the busywork someone repeats by hand today." },
+      { slug: "", t: "Know what happens on your floor", tipo: "Connected devices (IoT)", d: "Sensors and equipment connected to your system, to measure and control what is logged by hand today." },
+      { slug: "", t: "Keep everything running", tipo: "Maintenance", d: "After launch we stay: support, improvements and backups with a monthly plan." },
+    ]
+  : SERVICIOS;
 import { RUBROS } from "../rubros";
 ---
 
-<section class="section tint" id="servicios" aria-labelledby="servicios-title">
+<section class="section" id="servicios" aria-labelledby="servicios-title">
   <div class="wrap layout">
     <div class="sec-head">
-      <h2 id="servicios-title" data-reveal>Qué hacemos.</h2>
+      <h2 id="servicios-title" data-reveal>{en ? "What we do." : "Qué hacemos."}</h2>
       <p data-reveal style="--d:1">
-        Software y tecnología a medida para pymes de Córdoba y de todo el país. Partimos de cómo trabaja tu equipo hoy
-        y construimos lo que hace falta.
+        {
+          en
+            ? "Custom software and technology for small and mid-sized companies. We start from how your team works today and build what's missing."
+            : "Software y tecnología a medida para pymes de Córdoba y de todo el país. Partimos de cómo trabaja tu equipo hoy y construimos lo que hace falta."
+        }
       </p>
       <p class="honest" data-reveal style="--d:2">
-        Si un programa que ya existe te alcanza, te lo decimos. Preferimos que no gastes de más.
+        {en ? "If an existing product is enough for you, we'll say so. We'd rather you didn't overspend." : "Si un programa que ya existe te alcanza, te lo decimos. Preferimos que no gastes de más."}
       </p>
-      <p class="rubros" data-reveal style="--d:3">
+      {!en && <p class="rubros" data-reveal style="--d:3">
         Por rubro:
         {RUBROS.map((r, i) => <><a href={`/${r.slug}`}>{r.corto.toLowerCase()}</a>{i < RUBROS.length - 1 ? ", " : "."}</>)}
-      </p>
+      </p>}
     </div>
     <ul class="list">
       {
         servicios.map((s, i) => (
           <li data-reveal style={`--d:${i + 1}`}>
             <div>
-              <h3><a href={`/servicios/${s.slug}`}>{s.t}</a></h3>
+              <h3>{s.slug ? <a href={`/servicios/${s.slug}`}>{s.t}</a> : s.t}</h3>
               <p class="tipo">{s.tipo}</p>
             </div>
             <div class="d">
               <p>{s.d}</p>
-              <a href="#contacto" data-pedir={s.t}>Consultar por esto<span class="sr-only">: {s.t}</span></a>
+              <a href="#contacto" data-pedir={s.t}>{en ? "Ask about this" : "Consultar por esto"}<span class="sr-only">: {s.t}</span></a>
             </div>
           </li>
         ))
@@ -40,16 +54,6 @@ import { RUBROS } from "../rubros";
   </div>
 </section>
 
-<script>
-  import { pedirContacto } from "../config";
-  // Con JS, el link además deja el pedido escrito. Sin JS, igual lleva al formulario.
-  document.querySelectorAll<HTMLAnchorElement>("[data-pedir]").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      pedirContacto(`Me interesa: ${a.dataset.pedir}`);
-    }),
-  );
-</script>
 
 <style>
   .layout {

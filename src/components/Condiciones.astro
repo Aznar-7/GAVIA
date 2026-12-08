@@ -3,23 +3,37 @@
 // Cada línea es un compromiso real: no agregar nada que el equipo no vaya a cumplir.
 // Pendiente de definir: plazo de la garantía y facturación (al constituir la empresa).
 import { TEAM } from "../config";
-const clausulas = [
-  { t: "Precio cerrado por etapa", d: "Si algo cambia en el camino, lo cotizamos y lo aprobás antes de hacerlo." },
-  { t: "El código es tuyo", d: "Con cada etapa pagada te entregamos su código y su documentación. Si frenás, te llevás lo que pagaste." },
-  { t: "Garantía por escrito", d: "Cada propuesta dice qué cubre la garantía y cuánto dura, antes de que firmes." },
-  { t: "Contrato antes de empezar", d: "Con alcance, plazos y precio por escrito." },
-];
-const firmas = [...TEAM.map((m) => m.nombre), "Vos"];
+const en = Astro.currentLocale === "en";
+const clausulas = en
+  ? [
+      { t: "Fixed price per stage", d: "If something changes along the way, we quote it and you approve it before we do it." },
+      { t: "The code is yours", d: "With each paid stage you get its code and documentation. If you stop, you keep what you paid for." },
+      { t: "Warranty in writing", d: "Every proposal states what the warranty covers and for how long, before you sign." },
+      { t: "Contract before we start", d: "With scope, timelines and price in writing." },
+    ]
+  : [
+      { t: "Precio cerrado por etapa", d: "Si algo cambia en el camino, lo cotizamos y lo aprobás antes de hacerlo." },
+      { t: "El código es tuyo", d: "Con cada etapa pagada te entregamos su código y su documentación. Si frenás, te llevás lo que pagaste." },
+      { t: "Garantía por escrito", d: "Cada propuesta dice qué cubre la garantía y cuánto dura, antes de que firmes." },
+      { t: "Contrato antes de empezar", d: "Con alcance, plazos y precio por escrito." },
+    ];
+const firmas = [...TEAM.map((m) => m.nombre), en ? "You" : "Vos"];
 ---
 
 <section class="section tint" id="condiciones" aria-labelledby="condiciones-title">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="condiciones-title" data-reveal>Lo que firmamos.</h2>
-      <p data-reveal style="--d:1">
-        Las condiciones de cada proyecto, a la vista antes de que hablemos. También podés leer
-        <a href="/modelos">los modelos de requerimientos, propuesta y contrato</a>.
-      </p>
+      <h2 id="condiciones-title" data-reveal>{en ? "What we sign." : "Lo que firmamos."}</h2>
+      {
+        en ? (
+          <p data-reveal style="--d:1">The terms of every project, public before we even talk.</p>
+        ) : (
+          <p data-reveal style="--d:1">
+            Las condiciones de cada proyecto, a la vista antes de que hablemos. También podés leer
+            <a href="/modelos">los modelos de requerimientos, propuesta y contrato</a>.
+          </p>
+        )
+      }
     </div>
 
     <div class="acta" data-reveal>
@@ -33,13 +47,13 @@ const firmas = [...TEAM.map((m) => m.nombre), "Vos"];
           ))
         }
       </ol>
-      <ul class="firmas" aria-label="Firman">
+      <ul class="firmas" aria-label={en ? "Signed by" : "Firman"}>
         {firmas.map((f) => <li>{f}</li>)}
       </ul>
     </div>
     <div class="ask" data-reveal>
-      <p>La primera reunión es gratis y sin compromiso.</p>
-      <a class="btn" href="#contacto">Contanos tu proyecto</a>
+      <p>{en ? "Do these terms work for you?" : "¿Te cierran estas condiciones?"}</p>
+      <a class="btn" href="#contacto">{en ? "Tell us about your project" : "Contanos tu proyecto"}</a>
     </div>
   </div>
 </section>
@@ -72,8 +86,7 @@ const firmas = [...TEAM.map((m) => m.nombre), "Vos"];
     left: 0;
     top: 0;
     font: 700 var(--fs-xl) / 1.15 var(--display);
-    color: var(--signal-text);
-    font-variant-numeric: tabular-nums;
+    color: var(--muted);
   }
   h3 {
     font-size: var(--fs-xl);

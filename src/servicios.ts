@@ -169,7 +169,7 @@ export const SERVICIOS: Servicio[] = [
       { t: "Robots que vigilan", d: "Un programa que revisa por vos y actúa cuando aparece lo que esperás." },
     ],
     prueba:
-      "En UTN Hub hicimos un robot que vigila el sistema de la facultad, anota al estudiante cuando se libera un cupo y le avisa por Telegram.",
+      "En UTN Hub hicimos un robot que vigila el sistema de la facultad, anota al estudiante cuando se libera un cupo y le avisa al celular.",
     faq: [
       {
         q: "¿Tengo que cambiar los programas que uso?",
@@ -261,7 +261,7 @@ export const SERVICIOS: Servicio[] = [
       { t: "Reporte mensual", d: "Qué se hizo cada mes, por escrito." },
     ],
     prueba:
-      "UTN Hub está en uso y lo mantenemos nosotros: más de 500 pruebas automáticas revisan cada cambio antes de publicarlo.",
+      "UTN Hub está en uso y lo mantenemos nosotros: cada cambio se prueba solo antes de publicarse, para no romper lo que ya anda.",
     faq: [
       {
         q: "¿Mantienen sistemas que no hicieron ustedes?",

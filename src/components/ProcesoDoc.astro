@@ -6,26 +6,30 @@ interface Props {
 }
 const { i } = Astro.props;
 const check = "M2 7l4 4 8-9";
-const titulos = ["Requerimientos", "Propuesta", "Entregas", "Puesta en marcha", "Reporte mensual"];
+const en = Astro.currentLocale === "en";
+const titulos = en
+  ? ["Requirements", "Proposal", "Deliveries", "Launch", "Monthly report"]
+  : ["Requerimientos", "Propuesta", "Entregas", "Puesta en marcha", "Reporte mensual"];
+const x = (es: string, eng: string) => (en ? eng : es);
 ---
 
 <div class="doc">
   <div class="doc-head">
     <p class="doc-title">{titulos[i]}</p>
-    <span class="pill">Ejemplo</span>
+    <span class="pill">{x("Ejemplo", "Example")}</span>
   </div>
   {
     i === 0 && (
       <>
         <ul class="rows">
-          <li><b>Hace</b> Cargar pedidos de clientes desde el celular</li>
-          <li><b>Hace</b> Mostrar en qué estado está cada pedido</li>
-          <li><b>Hace</b> Avisar cuando falta stock de un producto</li>
-          <li><b>Tiene que</b> Funcionar con mala señal</li>
+          <li><b>{x("Hace", "Does")}</b> {x("Cargar pedidos de clientes desde el celular", "Take customer orders from a phone")}</li>
+          <li><b>{x("Hace", "Does")}</b> {x("Mostrar en qué estado está cada pedido", "Show the status of every order")}</li>
+          <li><b>{x("Hace", "Does")}</b> {x("Avisar cuando falta stock de un producto", "Warn when a product runs low")}</li>
+          <li><b>{x("Tiene que", "Must")}</b> {x("Funcionar con mala señal", "Work with a weak signal")}</li>
         </ul>
         <p class="ok">
           <svg viewBox="0 0 16 14" width="16" height="14" aria-hidden="true"><path d={check} /></svg>
-          Aprobado por el cliente
+          {x("Aprobado por el cliente", "Approved by the client")}
         </p>
       </>
     )
@@ -35,15 +39,15 @@ const titulos = ["Requerimientos", "Propuesta", "Entregas", "Puesta en marcha", 
       <>
         <table>
           <thead>
-            <tr><th>Etapa</th><th>Incluye</th><th>Plazo</th><th>Precio</th></tr>
+            <tr><th>{x("Etapa", "Stage")}</th><th>{x("Incluye", "Includes")}</th><th>{x("Plazo", "Timeline")}</th><th>{x("Precio", "Price")}</th></tr>
           </thead>
           <tbody>
-            <tr><td>1</td><td>Pedidos y clientes</td><td>3 semanas</td><td>Cerrado</td></tr>
-            <tr><td>2</td><td>Stock y alertas</td><td>3 semanas</td><td>Cerrado</td></tr>
-            <tr><td>3</td><td>Reportes</td><td>2 semanas</td><td>Cerrado</td></tr>
+            <tr><td>1</td><td>{x("Pedidos y clientes", "Orders and customers")}</td><td>{x("3 semanas", "3 weeks")}</td><td>{x("Cerrado", "Fixed")}</td></tr>
+            <tr><td>2</td><td>{x("Stock y alertas", "Stock and alerts")}</td><td>{x("3 semanas", "3 weeks")}</td><td>{x("Cerrado", "Fixed")}</td></tr>
+            <tr><td>3</td><td>{x("Reportes", "Reports")}</td><td>{x("2 semanas", "2 weeks")}</td><td>{x("Cerrado", "Fixed")}</td></tr>
           </tbody>
         </table>
-        <p class="ok">Pagás etapa por etapa y podés frenar después de cualquiera.</p>
+        <p class="ok">{x("Pagás etapa por etapa y podés frenar después de cualquiera.", "You pay stage by stage and can stop after any of them.")}</p>
       </>
     )
   }
@@ -52,17 +56,17 @@ const titulos = ["Requerimientos", "Propuesta", "Entregas", "Puesta en marcha", 
       <>
         <div class="weeks">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
-            <span class={w % 2 === 0 ? "wk demo" : "wk"}>Sem. {w}</span>
+            <span class={w % 2 === 0 ? "wk demo" : "wk"}>{x("Sem.", "Wk")} {w}</span>
           ))}
         </div>
-        <p class="ok"><span class="tick" aria-hidden="true"></span> Una versión para probar cada dos semanas</p>
+        <p class="ok"><span class="tick" aria-hidden="true"></span> {x("Una versión para probar cada dos semanas", "A version to try every two weeks")}</p>
       </>
     )
   }
   {
     i === 3 && (
       <ul class="rows checks">
-        {["Datos pasados desde tus planillas", "Usuarios creados para tu equipo", "Capacitación hecha", "Manual de uso entregado"].map((t) => (
+        {(en ? ["Data moved from your spreadsheets", "Users created for your team", "Training done", "User manual delivered"] : ["Datos pasados desde tus planillas", "Usuarios creados para tu equipo", "Capacitación hecha", "Manual de uso entregado"]).map((t) => (
           <li>
             <svg viewBox="0 0 16 14" width="16" height="14" aria-hidden="true"><path d={check} /></svg>
             {t}
@@ -74,10 +78,10 @@ const titulos = ["Requerimientos", "Propuesta", "Entregas", "Puesta en marcha", 
   {
     i === 4 && (
       <ul class="rows">
-        <li><b>Seguridad</b> Actualizaciones aplicadas</li>
-        <li><b>Mejoras</b> Dos pedidos del equipo, entregados</li>
-        <li><b>Respaldo</b> Copias de seguridad verificadas</li>
-        <li><b>Próximo mes</b> Exportar pedidos a Excel</li>
+        <li><b>{x("Seguridad", "Security")}</b> {x("Actualizaciones aplicadas", "Updates applied")}</li>
+        <li><b>{x("Mejoras", "Improvements")}</b> {x("Dos pedidos del equipo, entregados", "Two team requests, delivered")}</li>
+        <li><b>{x("Respaldo", "Backups")}</b> {x("Copias de seguridad verificadas", "Backups verified")}</li>
+        <li><b>{x("Próximo mes", "Next month")}</b> {x("Exportar pedidos a Excel", "Export orders to Excel")}</li>
       </ul>
     )
   }

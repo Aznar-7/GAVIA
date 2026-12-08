@@ -1,17 +1,27 @@
 ---
 // Quiénes somos: nombre, formación, qué hace cada uno y dónde ver su trabajo. Sin fotos todavía:
 // cuando estén, van arriba de cada nombre.
-import { TEAM as equipo } from "../config";
+import { TEAM } from "../config";
+const en = Astro.currentLocale === "en";
+const equipo = TEAM.map((m) => (en ? { ...m, ...m.en } : m));
+const t = en
+  ? {
+      h: "The people you talk to build it.",
+      p: "We chose to stay small so the person who listens to you is the same one who designs and writes your system. Each of us knows your project end to end, and whoever answers is always one of us.",
+      perfil: "View profile", de: "", newTab: " (opens in a new tab)",
+    }
+  : {
+      h: "Te atienden los que lo hacen.",
+      p: "Elegimos ser pocos para que la persona que te escucha sea la misma que diseña y escribe tu sistema. Cada uno conoce tu proyecto de punta a punta, y el que te responde es siempre uno de nosotros.",
+      perfil: "Ver perfil", de: " de", newTab: " (se abre en otra pestaña)",
+    };
 ---
 
 <section class="section tint" id="equipo" aria-labelledby="equipo-title">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="equipo-title" data-reveal>Te atienden los que lo hacen.</h2>
-      <p data-reveal style="--d:1">
-        Elegimos ser pocos para que la persona que te escucha sea la misma que diseña y escribe tu sistema. Cada
-        uno conoce tu proyecto de punta a punta, y el que te responde es siempre uno de nosotros.
-      </p>
+      <h2 id="equipo-title" data-reveal>{t.h}</h2>
+      <p data-reveal style="--d:1">{t.p}</p>
     </div>
 
     <ul class="crew">
@@ -26,7 +36,7 @@ import { TEAM as equipo } from "../config";
             {m.links.length > 0 && (
               <p class="links">
                 <a href={m.links[0].href} target="_blank" rel="noopener">
-                  Ver perfil<span class="sr-only"> de {m.nombre} (se abre en otra pestaña)</span>
+                  {t.perfil}<span class="sr-only">{t.de} {m.nombre}{t.newTab}</span>
                 </a>
               </p>
             )}

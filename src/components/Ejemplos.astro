@@ -4,7 +4,8 @@
 // como tal). "Lo mío es así" lleva al contacto con el mensaje ya escrito.
 // Son ejemplos de lo que se puede construir, no clientes.
 type Fila = [string, string, string?];
-const casos: { hoy: string; con: string; detalle: string; pantalla: string; filas: Fila[]; aviso: string }[] = [
+type Caso = { hoy: string; con: string; detalle: string; pantalla: string; filas: Fila[]; aviso: string };
+const casosEs: Caso[] = [
   // Primero: más de la mitad de las pymes cobra digital y no conecta los cobros con ningún sistema
   // (Informe de Cobros en Pymes 2026, Getnet y Somos Pymes).
   {
@@ -80,14 +81,93 @@ const casos: { hoy: string; con: string; detalle: string; pantalla: string; fila
     aviso: "4 de 9 entregas hechas",
   },
 ];
-const malos = ["Reponer", "Pendiente", "Sin cobrar"];
+const en = Astro.currentLocale === "en";
+const casosEn: Caso[] = [
+  {
+    hoy: "Payments from apps and bank transfers are matched to sales by hand.",
+    con: "Reconciliation that matches every payment to its sale.",
+    detalle: "Each payment is matched to its sale automatically, with fees deducted. You see what you actually kept and what's still unpaid, without opening three apps.",
+    pantalla: "Today's payments",
+    filas: [
+      ["Sale #2087, card", "$462.30 net", "Matched"],
+      ["Sale #2086, transfer", "$1,200.00", "Matched"],
+      ["Sale #2085, on account", "$834.00", "Unpaid"],
+    ],
+    aviso: "Fees today: $38.70",
+  },
+  {
+    hoy: "Stock lives in a spreadsheet nobody updates on time.",
+    con: "A stock system that tells you when to restock.",
+    detalle: "Every sale is deducted from stock and, when a product drops below the minimum, the system warns whoever does the buying.",
+    pantalla: "Stock",
+    filas: [
+      ["Flour 000, 1 kg", "12 units", "Restock"],
+      ["Sunflower oil, 900 ml", "48 units", "OK"],
+      ["Sugar, 1 kg", "6 units", "Restock"],
+    ],
+    aviso: "Alert sent: 2 products to restock",
+  },
+  {
+    hoy: "Appointments are booked over WhatsApp and end up overlapping.",
+    con: "Online booking with automatic reminders.",
+    detalle: "Your customers pick a free slot, the system won't let anyone book it twice and reminds them the day before.",
+    pantalla: "Today's schedule",
+    filas: [
+      ["09:00", "Martina G.", "Confirmed"],
+      ["10:30", "Lucas P.", "Reminded"],
+      ["12:00", "Free", "Available"],
+    ],
+    aviso: "Today's reminders sent at 8:00",
+  },
+  {
+    hoy: "Orders arrive by message and someone retypes them.",
+    con: "A portal where customers order and track status.",
+    detalle: "Customers place the order themselves, your team sees it organized and the customer knows its status without asking.",
+    pantalla: "Orders",
+    filas: [
+      ["#1042 Almacén Sur", "3 packages", "Preparing"],
+      ["#1041 Kiosco Centro", "1 package", "Delivered"],
+      ["#1040 Dietética Norte", "5 packages", "On its way"],
+    ],
+    aviso: "Order #1043 received 2 minutes ago",
+  },
+  {
+    hoy: "Every month someone builds the reports by copying and pasting.",
+    con: "A report with your business numbers, always up to date.",
+    detalle: "The numbers come straight from what's already entered in the system: you open it and they're there.",
+    pantalla: "Monthly summary",
+    filas: [
+      ["Sales", "$48,200", "+12%"],
+      ["Orders", "312", "+8%"],
+      ["New customers", "27", "+5"],
+    ],
+    aviso: "Updated 5 minutes ago",
+  },
+  {
+    hoy: "Deliveries are coordinated with scraps of paper and phone calls.",
+    con: "An app for drivers with the day's route.",
+    detalle: "Drivers see their deliveries in order on their phone, check each one off, and the office sees progress live.",
+    pantalla: "Delivery route",
+    filas: [
+      ["1. Av. Colón 1200", "09:40", "Delivered"],
+      ["2. Bv. San Juan 455", "10:15", "On its way"],
+      ["3. Duarte Quirós 890", "11:00", "Pending"],
+    ],
+    aviso: "4 of 9 deliveries done",
+  },
+];
+const casos = en ? casosEn : casosEs;
+const t = en
+  ? { h: "Sound familiar?", p: "Pick what happens to you today and see what can be built to fix it.", pantalla: "Example screen", ejemplo: "Example", mine: "That's my case", otro: "Got a different problem?", otroLink: "Tell us about it", otroFin: " and we'll tell you if it can be solved." }
+  : { h: "¿Te suena alguna?", p: "Elegí lo que te pasa hoy y mirá qué se puede construir para resolverlo.", pantalla: "Pantalla de ejemplo", ejemplo: "Ejemplo", mine: "Lo mío es así", otro: "¿Tenés otro problema?", otroLink: "Contanoslo", otroFin: " y te decimos si se puede resolver." };
+const malos = ["Reponer", "Pendiente", "Sin cobrar", "Restock", "Pending", "Unpaid"];
 ---
 
 <section class="section" id="ejemplos" aria-labelledby="ejemplos-title">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="ejemplos-title" data-reveal>¿Te suena alguna?</h2>
-      <p data-reveal style="--d:1">Elegí lo que te pasa hoy y mirá qué se puede construir para resolverlo.</p>
+      <h2 id="ejemplos-title" data-reveal>{t.h}</h2>
+      <p data-reveal style="--d:1">{t.p}</p>
     </div>
 
     <div class="picker" data-picker>
@@ -114,10 +194,10 @@ const malos = ["Reponer", "Pendiente", "Sin cobrar"];
           <article class="solution" id={`caso-${i}`} data-panel={i} data-off={i !== 0 ? "" : undefined} aria-live="polite">
             <h3>{c.con}</h3>
             <p class="detail">{c.detalle}</p>
-            <div class="screen" aria-label={`Pantalla de ejemplo: ${c.pantalla}`} role="img">
+            <div class="screen" aria-label={`${t.pantalla}: ${c.pantalla}`} role="img">
               <div class="screen-bar">
                 <span>{c.pantalla}</span>
-                <span class="pill">Ejemplo</span>
+                <span class="pill">{t.ejemplo}</span>
               </div>
               <ul>
                 {c.filas.map(([a, b, chip], k) => (
@@ -130,15 +210,14 @@ const malos = ["Reponer", "Pendiente", "Sin cobrar"];
               </ul>
               <p class="notice">{c.aviso}</p>
             </div>
-            <button type="button" class="btn" data-mine={i} data-js>Lo mío es así</button>
+            <button type="button" class="btn" data-mine={i} data-js>{t.mine}</button>
           </article>
         ))
       }
     </div>
 
     <p class="cta-line">
-      ¿Tenés otro problema? <a href="#contacto">Contanoslo</a> y te decimos si se puede resolver, aunque
-      la respuesta sea que no.
+      {t.otro} <a href="#contacto">{t.otroLink}</a>{t.otroFin}
     </p>
   </div>
 </section>
@@ -192,7 +271,11 @@ const malos = ["Reponer", "Pendiente", "Sin cobrar"];
       const i = Number(btn.dataset.mine);
       const hoy = buttons[i].textContent!.trim();
       const con = panels[i].querySelector("h3")!.textContent!.trim();
-      pedirContacto(`Hoy: ${hoy}\nMe interesa: ${con}`);
+      pedirContacto(
+        document.documentElement.lang === "en"
+          ? `Today: ${hoy}\nI'm interested in: ${con}`
+          : `Hoy: ${hoy}\nMe interesa: ${con}`,
+      );
     });
   }
 </script>

@@ -86,7 +86,7 @@ La seriedad sale de la calma: blanco y gris azulado alternados por sección, una
 **Dos gestos propios y un pico:**
 - **"Elegí tu problema"** (sección ¿Te suena alguna?): el visitante toca lo que le pasa hoy, el problema se tacha en naranja y al lado aparece el sistema que lo resuelve con una pantalla de ejemplo. "Lo mío es así" precarga el contacto.
 - **Cómo trabajamos, el pico**, en azul marino de borde a borde: en pantallas grandes queda fijo mientras bajás, la línea de rumbo naranja avanza paso por paso y a la derecha los documentos se van apilando: el actual adelante y los de pasos hechos corridos atrás.
-- **Portada:** azul de marca, título en dos tonos y la propuesta escrita como objeto: una hoja de papel, marcada Ejemplo, que se firma al cargar y baja sobre la sección siguiente.
+- **Portada, el rumbo que llega a la marca:** en el azul de marca, curvas de nivel finas y concéntricas (como las de una carta náutica) alrededor de la G del logo, a la derecha. A la izquierda, "Le damos rumbo a tu empresa con software a medida.", la bajada, las acciones y tres compromisos con el cuadradito naranja de viñeta. Al cargar, una línea naranja con su proa entra desde abajo, da una vuelta amplia como un barco entrando a puerto y se funde en el trazo superior de la G; la G se completa y engorda hasta ser la marca, se posa el cuadrado naranja y la llegada manda una onda por las curvas de nivel. La línea queda como estela tenue y el cuadrado late como un faro. Un solo gesto, sin rótulos ni adornos. Solo CSS más un animateMotion; sin animación se ve el estado final.
 - **Casos:** dos casos lado a lado con una captura cada uno y el mismo orden: qué le pasaba, qué hicimos, cómo y qué tiene hoy. Son prueba de la oferta, sin tarjetas.
 - **Lo que firmamos:** se lee como un contrato, con cláusulas numeradas y líneas de firma que incluyen la del cliente.
 - **¿Te conviene hacerlo a medida?** (diagnóstico): cuatro preguntas con opciones tocables (el radio es el cuadradito de la marca) y al lado un dictamen en papel que se escribe con cada respuesta y se firma al final. Puede decir "te alcanza con un programa que ya existe": es la prueba de honestidad del sitio. El botón precarga el contacto.
@@ -94,7 +94,7 @@ La seriedad sale de la calma: blanco y gris azulado alternados por sección, una
 
 La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" y la línea de rumbo; no en la decoración.
 
-**Movimiento:** sin pantalla de carga; títulos que suben línea por línea; apariciones suaves al entrar en pantalla (`data-reveal`); todo lo tocable se hunde apenas al tocarlo. En el celular, la línea de rumbo también avanza con el scroll. Todo visible sin JS y quieto con "reducir movimiento".
+**Movimiento:** sin pantalla de carga y sin apariciones genéricas: todo está visible desde el primer momento. Solo se mueve lo que significa algo: la firma de la propuesta, el filete de cada servicio y la línea de rumbo que se trazan, el dictamen que se escribe y la pantalla que cambia en vivo. Todo lo tocable se hunde apenas al tocarlo. En el celular, la línea de rumbo también avanza con el scroll. Todo visible sin JS y quieto con "reducir movimiento".
 
 **Key Characteristics:**
 - Secciones blancas y gris azulado (#f1f4f7) alternadas: el ritmo lo dan los fondos, no los filetes.
@@ -124,7 +124,7 @@ La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" 
 - **Peligro** (danger): campo inválido.
 
 ### Named Rules
-**The One Orange Rule.** En cada pantalla hay una sola acción naranja. El naranja nunca es fondo de sección ni color de títulos.
+**The One Orange Rule.** En cada pantalla hay una sola acción naranja. El naranja nunca es fondo de sección, color de títulos ni viñeta o numeral: esos van en tinta o gris. Fuera de la acción, solo lo llevan la línea de rumbo, la firma y la línea "Vos" del acta.
 
 ## Typography
 
@@ -146,11 +146,12 @@ La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" 
 
 Contenedor de hasta 1600px con margen lateral fluido. Cada sección abre con título y bajada a la izquierda (máximo 760px de ancho) y después el contenido. Las secciones alternan fondo blanco y gris azulado:
 
-Hero (azul) → ¿Te suena alguna? (blanco) → Qué hacemos (gris) → Diagnóstico (blanco) → Cómo trabajamos (azul marino, fijo) → Lo que firmamos (gris) → Lo que ya construimos (blanco) → Equipo (gris) → Preguntas (blanco) → Contacto (gris) → pie azul marino.
+Hero (azul) → ¿Te suena alguna? (blanco) → Lo que construimos (gris) → Qué hacemos (blanco) → Cómo trabajamos (azul marino, fijo) → Lo que firmamos (gris) → Diagnóstico (blanco) → Equipo (gris) → Preguntas (blanco) → Contacto (gris) → pie azul marino. La prueba real va en el segundo scroll.
 
 El texto vive en el contenedor (hasta 1600px); las imágenes del hero y las secciones azul marino van de borde a borde.
 
-- **Portada:** texto a la izquierda y la hoja de la propuesta a la derecha. Bajo 1000px se apila.
+- **Portada:** texto a la izquierda (7 columnas) y la pantalla a la derecha (5). Bajo 1000px se apila con la pantalla debajo.
+- **Idiomas:** español en la raíz y la portada en inglés en /en/ (hreflang entre las dos). Cada componente elige su texto con Astro.currentLocale; servicios, rubros, guías y modelos son solo en español porque le hablan al mercado argentino.
 - **Qué hacemos:** cinco servicios en fila con un filete de 2px arriba de cada uno que se dibuja al aparecer; 3 y 2 columnas en pantallas menores, 1 en celular. No son tarjetas.
 - **Cómo trabajamos:** en pantallas grandes queda fija, con las etapas a la izquierda y los documentos apilados a la derecha. En el celular es una lista con la línea de rumbo y cada documento plegado.
 - **Páginas internas**: servicios (`/servicios/[slug]`) y rubros (`/software-para-...`) comparten `Landing.astro`; las guías usan el layout `Guia.astro` (columna de lectura de 68ch, cada dato con su fuente en chico); `/modelos` muestra requerimientos, propuesta y contrato como hojas de papel que se guardan en PDF con la impresión del navegador. Todas: cabecera azul corta (`Cabecera.astro`) con miga, título en dos tonos y acciones; después secciones alternas y el mismo Contacto. En servicios, los cinco pasos van sobre una línea de rumbo chica que se traza al aparecer. Entre páginas, transición nativa del navegador (`@view-transition`). La cabecera lleva a la derecha una pantalla de ejemplo (`Pantalla.astro`, papel en los dos temas): las filas entran una por una y a los 2,6 s una fila cambia de estado sola (el turno se confirma, el cobro se concilia). La prueba de servicios y rubros muestra la captura real solo cuando la prueba es ese proyecto. Las guías tienen a la derecha un índice fijo con la línea de rumbo que avanza con la lectura.
@@ -182,7 +183,7 @@ Fondo blanco, borde de 1px `line`, radio 12px, padding 28px. Sombra solo en las 
 Borde de 1px `line-strong`, radio 8px, alto mínimo 48px. Foco: borde azul marino y anillo naranja suave. Error: borde y mensaje en rojo.
 
 ### Navigation
-Barra fija blanca con filete inferior al bajar. Logo a la izquierda; Servicios, Cómo trabajamos, Proyectos, Equipo y Preguntas; botón "Contanos tu proyecto", que pasa a secundario si hay otra acción naranja a la vista. En el celular: logo y menú; la acción va en la barra fija de abajo, que se esconde en las mismas condiciones.
+Barra fija azul de marca con filete inferior al bajar. Logo a la izquierda; Casos, Qué hacemos, Cómo trabajamos, Condiciones y Equipo, en el orden de la página; botón "Contanos tu proyecto", que pasa a secundario si hay otra acción naranja a la vista. En el celular: logo y menú; la acción va en la barra fija de abajo, que se esconde en las mismas condiciones.
 
 ### Marca
 "G de recorrido" con el punto de paso cuadrado naranja y la palabra "gavia" en minúscula.
