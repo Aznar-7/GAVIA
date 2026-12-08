@@ -1,7 +1,7 @@
 ---
 // Lo que ya está en el acta de condiciones no se repite acá.
 // Cuando haya un rango de precio confirmado, sumarlo a "¿Cuánto cuesta?".
-const preguntas = [
+const preguntasEs = [
   {
     q: "¿Cuánto cuesta?",
     a: "El precio del sistema depende de qué tiene que hacer y con qué se conecta. Después del relevamiento te damos un precio cerrado por etapa, así sabés cuánto vas a pagar antes de empezar. El hosting se paga aparte y te pasamos el costo antes de empezar.",
@@ -41,6 +41,24 @@ const preguntas = [
   },
   { q: "¿Trabajan fuera de Córdoba?", a: "Sí, podemos trabajar de forma remota con empresas de todo el país. En Córdoba podemos ir a verte." },
 ];
+const en = Astro.currentLocale === "en";
+const preguntas = en
+  ? [
+      { q: "How much does it cost?", a: "It depends on what the system has to do and what it connects to. After discovery we give you a fixed price per stage, so you know what you'll pay before we start. Hosting is billed separately and we tell you the cost up front." },
+      { q: "Can I get the price of each part separately?", a: "Yes. The proposal lists each part of the system with its price and timeline, grouped into stages. You choose what to start with and what to leave for later." },
+      { q: "Do you charge per user?", a: "No. The system is yours, so everyone who needs it can use it, each with their own permissions. If usage grows a lot, hosting may need to grow too, and we'll tell you beforehand." },
+      { q: "How long does it take?", a: "Between 4 and 8 weeks for a small system. Exact dates are in the proposal, stage by stage." },
+      { q: "Do you work with clients outside Argentina?", a: "Yes, remotely. We're in Córdoba, Argentina (UTC−3), and we work in writing: requirements, proposal and contract before we start, and a version to try every two weeks." },
+      { q: "Why not hire a freelancer?", a: "You can, and sometimes it's the right call. With us you get written requirements, a fixed price per stage, deliveries every two weeks, the code in your name and someone who maintains it afterwards." },
+      { q: "Do you use AI?", a: "When it helps: for example, reading invoices and entering them automatically, or answering repeated questions with your own information. When the real problem is messy data, we organize that first." },
+      { q: "What do I need to contribute?", a: "Nothing technical. We need someone who knows how your company works, one or two conversations at the start, and time to try each delivery and tell us what to adjust." },
+      { q: "What if we stop working together?", a: "You keep the code and documentation for everything you paid for. We use proven, widely used technologies, so any developer can pick it up." },
+      { q: "What happens after delivery?", a: "The warranty is written into the proposal: what it covers and for how long. After that, if you want, we continue with a monthly maintenance plan. It's optional and you can cancel anytime." },
+    ]
+  : preguntasEs;
+const t = en
+  ? { h: "Frequently asked questions.", ask: "Not here? Write to us and someone from the team will answer.", btn: "Ask us your question" }
+  : { h: "Preguntas frecuentes.", ask: "¿No está la tuya? Escribinos y te responde alguien del equipo.", btn: "Hacenos tu pregunta" };
 const faqLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -57,13 +75,17 @@ const faqLd = {
 <section class="section" id="preguntas" aria-labelledby="preguntas-title">
   <div class="wrap layout">
     <div class="side">
-      <h2 id="preguntas-title" data-reveal>Preguntas frecuentes.</h2>
-      <p class="origin" data-reveal style="--d:1">
-        Las de precio por parte, usuarios y datos nos las hizo un consultorio por mail. Por eso están acá.
-      </p>
+      <h2 id="preguntas-title" data-reveal>{t.h}</h2>
+      {
+        !en && (
+          <p class="origin" data-reveal style="--d:1">
+            Las de precio por parte, usuarios y datos nos las hizo un consultorio por mail. Por eso están acá.
+          </p>
+        )
+      }
       <div class="ask" data-reveal style="--d:2">
-        <p>¿No está la tuya? Escribinos y te responde alguien del equipo.</p>
-        <a class="btn secondary" href="#contacto">Hacenos tu pregunta</a>
+        <p>{t.ask}</p>
+        <a class="btn secondary" href="#contacto">{t.btn}</a>
       </div>
     </div>
     <div class="list">

@@ -1,24 +1,60 @@
 ---
 import { CONTACT_EMAIL, FORM_ENDPOINT, TEAM, whatsappUrl } from "../config";
 const wa = whatsappUrl();
+const en = Astro.currentLocale === "en";
+const nombres = `${TEAM.slice(0, -1).map((m) => m.nombre.split(" ")[0]).join(", ")} ${en ? "or" : "o"} ${TEAM.at(-1)!.nombre.split(" ")[0]}`;
+// Los textos del formulario. Los del script (enviando, gracias, errores de red) están abajo.
+const t = en
+  ? {
+      h: "Tell us what you need.",
+      sub: `${nombres} will get back to you within one business day. No bots, no salespeople.`,
+      nextAria: "What happens after you write",
+      next: [["You write", " two or three lines."], ["We reply", " and set up a first call, free."], ["If it helps,", " we start with discovery."]],
+      donde: "Where", wa: "Message us on WhatsApp",
+      nombre: "Name", eNombre: "Tell us your name.",
+      empresa: "Company", opcional: "(optional)",
+      mensaje: "What do you need?", ph: "E.g.: we track orders in spreadsheets and want a system for the sales team.",
+      hint: "Not sure how to explain it? Tell us what a normal day at your company looks like. Specific questions are welcome too: we answer each one.",
+      eMensaje: "Tell us what you need, even in one line.",
+      contacto: "How should we reach you?", hContacto: "Email or WhatsApp, whichever you prefer.",
+      eContacto: "Leave an email or a phone number so we can reply.",
+      eFormato: "Please check it: it should be an email (name@domain.com) or a phone number with area code.",
+      gotcha: "Do not fill in", enviar: "Send message", privacy: "We only use this to reply to you.",
+      enviado: "Message sent.", gracias: "Thanks. We'll reply within one business day.", otro: "Send another message",
+    }
+  : {
+      h: "Contanos qué necesitás.",
+      sub: `Te responde ${nombres}, en menos de un día hábil. Sin bots ni vendedores.`,
+      nextAria: "Qué pasa después de escribirnos",
+      next: [["Nos escribís", " con dos o tres líneas."], ["Te respondemos", " y coordinamos una primera charla, gratis."], ["Si te sirve,", " arrancamos con el relevamiento."]],
+      donde: "Dónde", wa: "Escribinos por WhatsApp",
+      nombre: "Nombre", eNombre: "Decinos cómo te llamás.",
+      empresa: "Empresa", opcional: "(opcional)",
+      mensaje: "¿Qué necesitás?", ph: "Ej.: hoy llevamos los pedidos en Excel y queremos un sistema para el equipo de ventas.",
+      hint: "Si no sabés cómo explicarlo, contanos cómo es un día normal en tu empresa. Si tenés preguntas puntuales, hacelas acá: te las respondemos una por una.",
+      eMensaje: "Contanos aunque sea en una línea qué necesitás.",
+      contacto: "¿Cómo te contactamos?", hContacto: "Mail o WhatsApp, lo que prefieras.",
+      eContacto: "Dejanos un mail o un número para responderte.",
+      eFormato: "Revisalo: tiene que ser un mail (nombre@dominio.com) o un número con código de área.",
+      gotcha: "No completar", enviar: "Enviar mensaje", privacy: "Usamos estos datos solo para responderte.",
+      enviado: "Mensaje enviado.", gracias: "Gracias. Te respondemos en menos de un día hábil.", otro: "Enviar otro mensaje",
+    };
 ---
 
 <section class="section tint" id="contacto" aria-labelledby="contacto-title">
   <div class="wrap">
     <div class="box" data-contact data-reveal>
       <div class="side">
-        <h2 id="contacto-title">Contanos qué necesitás.</h2>
-        <p>Te responde {TEAM.slice(0, -1).map((m) => m.nombre.split(" ")[0]).join(", ")} o {TEAM.at(-1)!.nombre.split(" ")[0]}, en menos de un día hábil. Sin bots ni vendedores.</p>
+        <h2 id="contacto-title">{t.h}</h2>
+        <p>{t.sub}</p>
         <p class="clock" data-respuesta hidden></p>
-        <ol class="next" aria-label="Qué pasa después de escribirnos">
-          <li><b>Nos escribís</b> con dos o tres líneas.</li>
-          <li><b>Te respondemos</b> y coordinamos una primera charla, gratis.</li>
-          <li><b>Si te sirve,</b> arrancamos con el relevamiento.</li>
+        <ol class="next" aria-label={t.nextAria}>
+          {t.next.map(([b, r]) => <li><b>{b}</b>{r}</li>)}
         </ol>
         <dl>
           <div><dt class="label">Mail</dt><dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd></div>
-          {wa && <div><dt class="label">WhatsApp</dt><dd><a href={wa} target="_blank" rel="noopener">Escribinos por WhatsApp</a></dd></div>}
-          <div><dt class="label">Dónde</dt><dd>Córdoba, Argentina</dd></div>
+          {wa && <div><dt class="label">WhatsApp</dt><dd><a href={wa} target="_blank" rel="noopener">{t.wa}</a></dd></div>}
+          <div><dt class="label">{t.donde}</dt><dd>Córdoba, Argentina</dd></div>
         </dl>
       </div>
 
@@ -26,38 +62,38 @@ const wa = whatsappUrl();
         <form id="contact-form" method="POST" action={FORM_ENDPOINT} novalidate>
           <div class="pair">
             <div class="field">
-              <label for="c-nombre">Nombre</label>
+              <label for="c-nombre">{t.nombre}</label>
               <input class="input" id="c-nombre" name="nombre" autocomplete="name" required aria-describedby="e-nombre" />
-              <p class="error" id="e-nombre" hidden>Decinos cómo te llamás.</p>
+              <p class="error" id="e-nombre" hidden>{t.eNombre}</p>
             </div>
             <div class="field">
-              <label for="c-empresa">Empresa <span class="hint">(opcional)</span></label>
+              <label for="c-empresa">{t.empresa} <span class="hint">{t.opcional}</span></label>
               <input class="input" id="c-empresa" name="empresa" autocomplete="organization" />
             </div>
           </div>
           <div class="field">
-            <label for="c-mensaje">¿Qué necesitás?</label>
+            <label for="c-mensaje">{t.mensaje}</label>
             <textarea class="input" id="c-mensaje" name="mensaje" required aria-describedby="e-mensaje"
-              placeholder="Ej.: hoy llevamos los pedidos en Excel y queremos un sistema para el equipo de ventas."></textarea>
-            <p class="hint">Si no sabés cómo explicarlo, contanos cómo es un día normal en tu empresa. Si tenés preguntas puntuales, hacelas acá: te las respondemos una por una.</p>
-            <p class="error" id="e-mensaje" hidden>Contanos aunque sea en una línea qué necesitás.</p>
+              placeholder={t.ph}></textarea>
+            <p class="hint">{t.hint}</p>
+            <p class="error" id="e-mensaje" hidden>{t.eMensaje}</p>
           </div>
           <div class="field">
-            <label for="c-contacto">¿Cómo te contactamos?</label>
+            <label for="c-contacto">{t.contacto}</label>
             <input class="input" id="c-contacto" name="contacto" autocomplete="email" required aria-describedby="h-contacto e-contacto e-contacto-formato" />
-            <p class="hint" id="h-contacto">Mail o WhatsApp, lo que prefieras.</p>
-            <p class="error" id="e-contacto" hidden>Dejanos un mail o un número para responderte.</p>
-            <p class="error" id="e-contacto-formato" hidden>Revisalo: tiene que ser un mail (nombre@dominio.com) o un número con código de área.</p>
+            <p class="hint" id="h-contacto">{t.hContacto}</p>
+            <p class="error" id="e-contacto" hidden>{t.eContacto}</p>
+            <p class="error" id="e-contacto-formato" hidden>{t.eFormato}</p>
           </div>
           <div class="hp" aria-hidden="true">
-            <label for="c-gotcha">No completar</label>
+            <label for="c-gotcha">{t.gotcha}</label>
             <input id="c-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
           </div>
           <button class="btn send" type="submit">
-            <span class="send-label">Enviar mensaje</span>
+            <span class="send-label">{t.enviar}</span>
             <span class="send-track" aria-hidden="true"></span>
           </button>
-          <p class="privacy">Usamos estos datos solo para responderte.</p>
+          <p class="privacy">{t.privacy}</p>
           <p class="status" id="c-status" role="status" aria-live="polite"></p>
         </form>
 
@@ -66,9 +102,9 @@ const wa = whatsappUrl();
             <path class="done-trace" d="M40 9H9v30h30V26H26" pathLength="1"></path>
             <rect class="done-dot" x="20" y="21" width="11" height="11"></rect>
           </svg>
-          <h3>Mensaje enviado.</h3>
-          <p id="c-done-text">Gracias. Te respondemos en menos de un día hábil.</p>
-          <button class="again" type="button" id="c-again">Enviar otro mensaje</button>
+          <h3>{t.enviado}</h3>
+          <p id="c-done-text">{t.gracias}</p>
+          <button class="again" type="button" id="c-again">{t.otro}</button>
         </div>
       </div>
     </div>
@@ -78,13 +114,15 @@ const wa = whatsappUrl();
 <script>
   import { sendForm, medir, pedirContacto, CONTACT_EMAIL } from "../config";
 
+  const en = document.documentElement.lang === "en";
+
   // Cualquier link con data-pedir, en cualquier página, lleva acá con el pedido ya escrito.
   // Sin JS, el link igual trae al formulario por su href.
   document.addEventListener("click", (e) => {
     const a = (e.target as Element).closest<HTMLElement>("[data-pedir]");
     if (!a) return;
     e.preventDefault();
-    pedirContacto(`Me interesa: ${a.dataset.pedir}`);
+    pedirContacto(`${en ? "I'm interested in" : "Me interesa"}: ${a.dataset.pedir}`);
   });
   import { ahoraEnCordoba, plazoRespuesta } from "../respuesta";
 
@@ -93,7 +131,9 @@ const wa = whatsappUrl();
   const tick = () => {
     const { dia, hora, min } = ahoraEnCordoba();
     const hhmm = `${hora}:${String(min).padStart(2, "0")}`;
-    clock.innerHTML = `Son las <b>${hhmm}</b> en Córdoba. Si escribís ahora, te respondemos <b>${plazoRespuesta(dia, hora, min)}</b>.`;
+    clock.innerHTML = en
+      ? `It's <b>${hhmm}</b> in Córdoba, Argentina. Write now and we'll reply <b>${plazoRespuesta(dia, hora, min, "en")}</b>.`
+      : `Son las <b>${hhmm}</b> en Córdoba. Si escribís ahora, te respondemos <b>${plazoRespuesta(dia, hora, min)}</b>.`;
     clock.hidden = false;
   };
   tick();
@@ -142,7 +182,7 @@ const wa = whatsappUrl();
     box.classList.add("is-sending");
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
-    label.textContent = "Enviando";
+    label.textContent = en ? "Sending" : "Enviando";
     status.textContent = "";
 
     try {
@@ -150,27 +190,33 @@ const wa = whatsappUrl();
       if (isEmail) data._replyto = value;
       // De qué página escribió: es la única medición de conversión que llega sin analytics.
       data.pagina = location.pathname;
-      const result = await sendForm(`Proyecto: ${data.nombre}`, data);
+      const result = await sendForm(`${en ? "Project (EN)" : "Proyecto"}: ${data.nombre}`, data);
       if (result === "mailto") {
-        status.textContent = `Te armamos el mail listo para enviar. Si no se abrió tu correo, escribinos a ${CONTACT_EMAIL}.`;
+        status.textContent = en
+          ? `We drafted the email for you. If your mail app did not open, write to ${CONTACT_EMAIL}.`
+          : `Te armamos el mail listo para enviar. Si no se abrió tu correo, escribinos a ${CONTACT_EMAIL}.`;
         return;
       }
       doneText.textContent =
         result === "demo"
           ? "Modo prueba: el envío real se activa al configurar el formulario. Así lo va a ver el cliente."
-          : `Gracias, ${data.nombre.split(/\s+/)[0]}. Te respondemos a ${data.contacto} en menos de un día hábil.`;
+          : en
+            ? `Thanks, ${data.nombre.split(/\s+/)[0]}. We'll reply to ${data.contacto} within one business day.`
+            : `Gracias, ${data.nombre.split(/\s+/)[0]}. Te respondemos a ${data.contacto} en menos de un día hábil.`;
       if (result === "sent") medir("contacto_enviado", { pagina: location.pathname });
       box.classList.add("is-done");
       form.hidden = true;
       done.hidden = false;
       done.focus();
     } catch {
-      status.textContent = `No pudimos enviarlo. Probá de nuevo en un momento o escribinos a ${CONTACT_EMAIL}.`;
+      status.textContent = en
+        ? `We couldn't send it. Please try again in a moment or write to ${CONTACT_EMAIL}.`
+        : `No pudimos enviarlo. Probá de nuevo en un momento o escribinos a ${CONTACT_EMAIL}.`;
     } finally {
       box.classList.remove("is-sending");
       button.disabled = false;
       button.removeAttribute("aria-busy");
-      label.textContent = "Enviar mensaje";
+      label.textContent = en ? "Send message" : "Enviar mensaje";
       // Si no se envió, el foco vuelve al botón y el aviso queda a la vista.
       if (!form.hidden) {
         button.focus({ preventScroll: true });

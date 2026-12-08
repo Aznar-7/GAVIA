@@ -5,7 +5,7 @@
 // En el celular, con "reducir movimiento" o sin JS, las etapas se apilan y cada una
 // trae su documento en un desplegable.
 import ProcesoDoc from "./ProcesoDoc.astro";
-const etapas = [
+const etapasEs = [
   {
     nombre: "Relevamiento",
     hacemos: "Nos sentamos con vos y con quienes van a usar el sistema para entender cómo trabajan hoy.",
@@ -37,6 +37,19 @@ const etapas = [
     tuParte: "Nada, salvo pedir lo que necesites.",
   },
 ];
+const en = Astro.currentLocale === "en";
+const etapas = en
+  ? [
+      { nombre: "Discovery", hacemos: "We sit down with you and the people who will use the system to understand how you work today.", recibis: "A requirements document to read and approve.", tuParte: "One or two conversations." },
+      { nombre: "Proposal", hacemos: "With approved requirements, we define scope, timelines and price, split into stages.", recibis: "A proposal with a fixed price per stage.", tuParte: "Choosing which stage to start with." },
+      { nombre: "Development", hacemos: "We build in short cycles and show you progress you can use, not screenshots.", recibis: "A version to try every two weeks.", tuParte: "Trying it and telling us what to adjust." },
+      { nombre: "Launch", hacemos: "We install it, move your data and train your team until they use it on their own.", recibis: "The system running and a user manual.", tuParte: "Bringing your team to the training." },
+      { nombre: "Maintenance", hacemos: "Support, improvements and backups with a monthly plan. It's optional.", recibis: "A monthly report of what was done.", tuParte: "Nothing, except asking for what you need." },
+    ]
+  : etapasEs;
+const t = en
+  ? { h: "How we work.", p: "Every step ends in something you can read, try or sign.", llevas: "You get", parte: "Your part", doc: "See the example document", paso: "Step", de: "of" }
+  : { h: "Cómo trabajamos.", p: "Cada paso termina en algo que podés leer, probar o firmar.", llevas: "Te llevás", parte: "Tu parte", doc: "Ver el documento de ejemplo", paso: "Paso", de: "de" };
 ---
 
 <section class="process" id="como-trabajamos" aria-labelledby="proceso-title" data-process style={`--n:${etapas.length}`}>
@@ -44,10 +57,8 @@ const etapas = [
     <div class="sticky wrap">
       <div class="left">
         <div class="head">
-          <h2 id="proceso-title" data-reveal>Cómo trabajamos.</h2>
-          <p data-reveal style="--d:1">
-            Cada paso termina en algo que podés leer, probar o firmar.
-          </p>
+          <h2 id="proceso-title" data-reveal>{t.h}</h2>
+          <p data-reveal style="--d:1">{t.p}</p>
         </div>
 
         <div class="stages-wrap">
@@ -67,16 +78,16 @@ const etapas = [
                   <p class="does">{e.hacemos}</p>
                   <dl>
                     <div>
-                      <dt>Te llevás</dt>
+                      <dt>{t.llevas}</dt>
                       <dd>{e.recibis}</dd>
                     </div>
                     <div>
-                      <dt>Tu parte</dt>
+                      <dt>{t.parte}</dt>
                       <dd>{e.tuParte}</dd>
                     </div>
                   </dl>
                   <details class="mdoc">
-                    <summary class="tap">Ver el documento de ejemplo</summary>
+                    <summary class="tap">{t.doc}</summary>
                     <ProcesoDoc i={i} />
                   </details>
                   </div>
@@ -89,7 +100,7 @@ const etapas = [
       </div>
 
       <div class="docs" aria-hidden="true">
-        <p class="count" data-count>Paso 1 de {etapas.length}</p>
+        <p class="count" data-count data-paso={t.paso} data-de={t.de}>{t.paso} 1 {t.de} {etapas.length}</p>
         {
           etapas.map((_, i) => (
             <div class="doc-slot" data-doc={i}>
@@ -142,7 +153,7 @@ const etapas = [
         d.classList.toggle("before", i < current);
         d.style.setProperty("--k", String(Math.min(3, current - i)));
       });
-      count.textContent = `Paso ${current + 1} de ${n}`;
+      count.textContent = `${count.dataset.paso} ${current + 1} ${count.dataset.de} ${n}`;
     };
     const queue = () => (raf ||= requestAnimationFrame(update));
 

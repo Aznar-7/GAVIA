@@ -7,7 +7,7 @@ import { Image } from "astro:assets";
 import capFicha from "../assets/propier/ficha.png";
 import capInicio from "../assets/utnhub/inicio.png";
 
-const casos = [
+const casosEs = [
   {
     nombre: "Propier Inmuebles",
     estado: "En desarrollo",
@@ -39,13 +39,50 @@ const casos = [
     ],
   },
 ];
+const casosEn = [
+  {
+    nombre: "Propier Inmuebles",
+    estado: "In progress",
+    vivo: false,
+    quien: "A real estate agency in Córdoba, Argentina.",
+    img: capFicha,
+    alt: "A house listing on Propier's site: photos, price, property details and a WhatsApp button.",
+    nota: "Sample photos, until their real listings are loaded.",
+    datos: [
+      { t: "The problem", d: "They had lost their website and used no system at all." },
+      { t: "What we're building", d: "A site with search and listing pages, and a panel to publish each property." },
+      { t: "How we approached it", d: "We studied 21 real estate sites and wrote the requirements before writing code." },
+      { t: "What it will have", d: "At the expected traffic it runs on free plans: no monthly server bill." },
+    ],
+  },
+  {
+    nombre: "UTN Hub",
+    estado: "Live",
+    vivo: true,
+    quien: "Our own system for students at UTN Córdoba, a public engineering university.",
+    img: capInicio,
+    alt: "UTN Hub home screen: degree progress, today's schedule and upcoming deadlines.",
+    link: { href: "https://utnhub.com.ar", label: "Visit utnhub.com.ar" },
+    datos: [
+      { t: "The problem", d: "Getting into a full class meant checking the university system by hand until a seat opened." },
+      { t: "What we built", d: "A program that watches the system, enrolls the student the moment a seat opens and notifies their phone." },
+      { t: "How we approached it", d: "We added it piece by piece: virtual classroom, assignments and calendar in one place." },
+      { t: "Where it is today", d: "It's live, and every change is tested automatically before release so nothing that works breaks." },
+    ],
+  },
+];
+const en = Astro.currentLocale === "en";
+const casos = en ? casosEn : casosEs;
+const t = en
+  ? { h: "Our work.", sub: "A client we're building for and a system of our own that is already live.", newTab: " (opens in a new tab)", mine: "Does your case look like one of these?", mineLink: "Tell us about it" }
+  : { h: "Lo que construimos.", sub: "Un cliente que estamos construyendo y un sistema propio que ya está en uso.", newTab: " (se abre en otra pestaña)", mine: "¿Tu caso se parece a alguno?", mineLink: "Contanoslo" };
 ---
 
 <section class="section tint" id="casos" aria-labelledby="casos-title">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="casos-title" data-reveal>Lo que construimos.</h2>
-      <p data-reveal style="--d:1">Un cliente que estamos construyendo y un sistema propio que ya está en uso.</p>
+      <h2 id="casos-title" data-reveal>{t.h}</h2>
+      <p data-reveal style="--d:1">{t.sub}</p>
     </div>
 
     <div class="cases">
@@ -66,7 +103,7 @@ const casos = [
             {c.nota && <p class="nota">{c.nota}</p>}
             {c.link && (
               <a class="link" href={c.link.href} target="_blank" rel="noopener">
-                {c.link.label}<span class="sr-only"> (se abre en otra pestaña)</span>
+                {c.link.label}<span class="sr-only">{t.newTab}</span>
               </a>
             )}
           </article>
@@ -74,7 +111,7 @@ const casos = [
       }
     </div>
 
-    <p class="mine" data-reveal>¿Tu caso se parece a alguno? <a href="#contacto">Contanoslo</a>.</p>
+    <p class="mine" data-reveal>{t.mine} <a href="#contacto">{t.mineLink}</a>.</p>
   </div>
 </section>
 

@@ -13,29 +13,34 @@ const GUIAS = [
   { href: "/modelos", label: "Modelos de requerimientos y contrato" },
 ];
 const year = new Date().getFullYear();
+const en = Astro.currentLocale === "en";
+const home = en ? "/en/" : "/";
 const wa = whatsappUrl();
-const secciones = [
-  { href: "/#casos", label: "Casos" },
-  { href: "/#servicios", label: "Qué hacemos" },
-  { href: "/#como-trabajamos", label: "Cómo trabajamos" },
-  { href: "/#condiciones", label: "Condiciones" },
-  { href: "/#equipo", label: "Equipo" },
-  { href: "/#preguntas", label: "Preguntas" },
-];
+const secciones = (
+  en
+    ? [["casos", "Work"], ["servicios", "What we do"], ["como-trabajamos", "How we work"], ["condiciones", "Terms"], ["equipo", "Team"], ["preguntas", "FAQ"]]
+    : [["casos", "Casos"], ["servicios", "Qué hacemos"], ["como-trabajamos", "Cómo trabajamos"], ["condiciones", "Condiciones"], ["equipo", "Equipo"], ["preguntas", "Preguntas"]]
+).map(([id, label]) => ({ href: `${home}#${id}`, label }));
 ---
 
 <footer>
   <div class="wrap grid">
     <div class="title-block">
-      <a href="/" class="brand" aria-label="Gavia, volver al inicio"><Logo size={34} tone="paper" /></a>
-      <p class="tagline">Software con rumbo<span class="sr-only">.</span></p>
+      <a href={home} class="brand" aria-label={en ? "Gavia, back to home" : "Gavia, volver al inicio"}><Logo size={34} tone="paper" /></a>
+      <p class="tagline">{en ? "Software on course" : "Software con rumbo"}<span class="sr-only">.</span></p>
       <p class="mission">
-        Estudio de software y tecnología a medida. Diseñamos, construimos y mantenemos sistemas para empresas de
-        Córdoba y de todo el país.
+        {
+          en
+            ? "Custom software studio in Córdoba, Argentina. We design, build and maintain systems for growing companies."
+            : "Estudio de software y tecnología a medida. Diseñamos, construimos y mantenemos sistemas para empresas de Córdoba y de todo el país."
+        }
       </p>
     </div>
 
-    <nav aria-label="Servicios" class="col">
+    {
+      !en && (
+        <>
+          <nav aria-label="Servicios" class="col">
       <p class="label">Servicios</p>
       <ul>
         {SERVICIOS.map((s) => <li><a href={`/servicios/${s.slug}`}>{s.tipo}</a></li>)}
@@ -49,30 +54,33 @@ const secciones = [
         {GUIAS.map((g) => <li><a href={g.href}>{g.label}</a></li>)}
       </ul>
     </nav>
+        </>
+      )
+    }
 
-    <nav aria-label="Pie de página" class="col">
-      <p class="label">Secciones</p>
+    <nav aria-label={en ? "Footer" : "Pie de página"} class="col">
+      <p class="label">{en ? "Sections" : "Secciones"}</p>
       <ul>
         {secciones.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
 
     <div class="col">
-      <p class="label">Contacto</p>
+      <p class="label">{en ? "Contact" : "Contacto"}</p>
       <ul>
         <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
         {wa && <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>}
-        {SOCIAL.map((r) => <li><a href={r.href} target="_blank" rel="noopener">{r.label}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}
+        {SOCIAL.map((r) => <li><a href={r.href} target="_blank" rel="noopener">{r.label}<span class="sr-only"> {en ? "(opens in a new tab)" : "(se abre en otra pestaña)"}</span></a></li>)}
         <li class="place">Córdoba, Argentina</li>
       </ul>
     </div>
   </div>
 
   <div class="wrap bottom">
-    <p>© {year} Gavia. Hecho en Córdoba.</p>
+    <p>© {year} Gavia. {en ? "Made in Córdoba, Argentina." : "Hecho en Córdoba."}</p>
     <a href="#" class="up">
       <svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 38V4M4 12l8-8 8 8" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg>
-      Volver al inicio
+      {en ? "Back to top" : "Volver al inicio"}
     </a>
   </div>
 </footer>
