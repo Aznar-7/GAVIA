@@ -1,0 +1,160 @@
+---
+// Cabecera de las páginas internas (servicios, rubros y guías): azul de marca como la portada,
+// más corta. Las acciones van en el slot. El título sube como en la portada. Si hay pantalla,
+// va a la derecha, centrada, con su cambio en vivo (ver Pantalla.astro).
+import Pantalla, { type DatosPantalla } from "./Pantalla.astro";
+interface Props {
+  titulo: string;
+  tono: string;
+  lead: string;
+  miga: { href: string; label: string };
+  pantalla?: DatosPantalla;
+}
+const { titulo, tono, lead, miga, pantalla } = Astro.props;
+---
+
+<section class="top" aria-labelledby="page-title">
+  <div class:list={["wrap", "grid", { con: pantalla }]}>
+  <div class="inner">
+    <nav class="crumbs" aria-label="Estás en">
+      <a href="/">Gavia</a>
+      <span aria-hidden="true">/</span>
+      <a href={miga.href}>{miga.label}</a>
+    </nav>
+    <h1 id="page-title">
+      <span class="l"><span>{titulo}</span></span>
+      <span class="tone rise">{tono}</span>
+    </h1>
+    <p class="lead rise" style="--i:1">{lead}</p>
+    <div class="actions rise" style="--i:2"><slot /></div>
+  </div>
+  {pantalla && <div class="visual"><Pantalla d={pantalla} /></div>}
+  </div>
+</section>
+
+<style>
+  .top {
+    position: relative;
+    z-index: 1;
+    background: var(--navy);
+    color: var(--on-navy);
+    padding-block: clamp(32px, 5vw, 64px) clamp(48px, 7vw, 96px);
+  }
+  .grid.con {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px clamp(40px, 6vw, 104px);
+    align-items: center;
+  }
+  :global(html.js:not(.reduce)) .visual {
+    animation: lay 1100ms var(--ease-out) 240ms both;
+  }
+  @keyframes lay {
+    from {
+      opacity: 0;
+      transform: translateY(32px) rotate(1deg);
+    }
+  }
+  .inner {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .crumbs {
+    display: flex;
+    gap: 10px;
+    font-size: var(--fs-sm);
+    color: var(--paper-soft);
+  }
+  .crumbs a {
+    display: inline-block;
+    padding-block: 10px;
+    margin-block: -10px;
+    color: var(--paper-soft);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--on-navy);
+  }
+  h1 {
+    max-width: 18em;
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+  h1 .l {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  h1 .l > span {
+    display: block;
+  }
+  .tone {
+    display: block;
+    max-width: 22em;
+    margin-top: 0.42em;
+    font-size: 0.5em;
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.025em;
+    color: var(--paper-soft);
+  }
+  .lead {
+    max-width: 62ch;
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    color: var(--paper-soft);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .actions :global(.ghost) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+    color: var(--on-navy);
+  }
+  @media (hover: hover) {
+    .actions :global(.ghost:hover) {
+      background: rgb(255 255 255 / 0.1);
+    }
+  }
+  :global(html.js:not(.reduce)) h1 .l > span {
+    animation: line-up 1000ms var(--ease-out) 120ms both;
+  }
+  :global(html.js:not(.reduce)) .rise {
+    animation: rise 900ms var(--ease-out) both;
+    animation-delay: calc(230ms + var(--i, 0) * 110ms);
+  }
+  @keyframes line-up {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @media (max-width: 1000px) {
+    .grid.con {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .visual {
+      max-width: 560px;
+      width: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    .actions {
+      display: grid;
+      width: 100%;
+    }
+  }
+</style>

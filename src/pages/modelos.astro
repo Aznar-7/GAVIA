@@ -1,0 +1,266 @@
+---
+// Los papeles que vas a firmar, antes de hablar con nosotros: modelos de requerimientos, propuesta
+// y contrato. Se imprimen o se guardan en PDF con la impresión del navegador (sin librerías).
+// Cada cláusula repite lo que ya dice Condiciones: no agregar compromisos que el equipo no firme.
+// Pendiente: garantía y facturación (cuando se definan, completar los corchetes).
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Cabecera from "../components/Cabecera.astro";
+import Contacto from "../components/Contacto.astro";
+import Footer from "../components/Footer.astro";
+import Atajos from "../components/Atajos.astro";
+
+const docs = [
+  {
+    id: "requerimientos",
+    t: "Documento de requerimientos",
+    cuando: "Lo recibís después del relevamiento, para leer y aprobar antes de cualquier precio.",
+    secciones: [
+      { h: "Cómo trabajan hoy", p: ["Los pedidos llegan por WhatsApp y se anotan en una planilla compartida. El stock se cuenta los viernes."] },
+      {
+        h: "Quién lo usa",
+        p: ["Ventas: carga pedidos y ve su estado.", "Depósito: ve qué preparar y descuenta stock.", "Dueño: ve todo y los reportes."],
+      },
+      {
+        h: "Qué tiene que hacer",
+        p: [
+          "RF-01. Cargar un pedido desde el celular.",
+          "RF-02. Mostrar en qué estado está cada pedido.",
+          "RF-03. Avisar cuando un producto baja del mínimo.",
+        ],
+      },
+      { h: "Cómo tiene que hacerlo", p: ["RNF-01. Funcionar con mala señal.", "RNF-02. Cada persona ve solo lo que le corresponde."] },
+      { h: "Fuera de alcance", p: ["Facturación electrónica (se puede sumar en otra etapa)."] },
+    ],
+    firmas: ["Gavia", "Cliente"],
+  },
+  {
+    id: "propuesta",
+    t: "Propuesta",
+    cuando: "Con los requerimientos aprobados: qué se construye, en cuánto tiempo y a qué precio, etapa por etapa.",
+    tabla: [
+      ["1. Pedidos y clientes", "3 semanas", "$ [precio cerrado]"],
+      ["2. Stock y alertas", "3 semanas", "$ [precio cerrado]"],
+      ["3. Reportes", "2 semanas", "$ [precio cerrado]"],
+    ],
+    secciones: [
+      {
+        h: "Incluido en el precio",
+        p: ["Usuarios sin costo por persona.", "Migración de tus planillas de Excel.", "Capacitación para tu equipo y manual de uso."],
+      },
+      { h: "Cómo se paga", p: ["Cada etapa por separado. Podés frenar después de cualquiera y te llevás el código de lo que pagaste."] },
+      { h: "Hosting", p: ["Se paga aparte. Costo mensual estimado: $ [a completar], informado antes de empezar."] },
+      { h: "Garantía", p: ["[Qué cubre y cuánto dura, por escrito antes de firmar.]"] },
+    ],
+    firmas: ["Gavia", "Cliente"],
+  },
+  {
+    id: "contrato",
+    t: "Contrato modelo",
+    cuando: "Lo firmamos antes de empezar. Se adapta a cada proyecto y lo revisan las dos partes.",
+    secciones: [
+      { h: "1. Partes", p: ["Gavia y [nombre del cliente], en adelante el cliente."] },
+      { h: "2. Objeto", p: ["Construir el sistema descripto en el documento de requerimientos aprobado, que forma parte de este contrato."] },
+      { h: "3. Precio y etapas", p: ["El precio de cada etapa es cerrado y figura en la propuesta. Cada etapa se paga por separado."] },
+      { h: "4. Cambios", p: ["Todo cambio de alcance se cotiza por escrito y el cliente lo aprueba antes de que se haga."] },
+      { h: "5. El código", p: ["Con cada etapa pagada, el cliente recibe su código y su documentación, y pasan a ser suyos."] },
+      { h: "6. Terminación", p: ["Cualquiera de las partes puede terminar el contrato al cierre de una etapa. El cliente se queda con todo lo pagado."] },
+      { h: "7. Confidencialidad", p: ["Gavia no comparte la información ni los datos del cliente con terceros."] },
+      { h: "8. Garantía", p: ["La que figura en la propuesta aceptada."] },
+    ],
+    firmas: ["Gavia", "Cliente"],
+  },
+];
+---
+
+<Base
+  title="Modelos de requerimientos, propuesta y contrato | Gavia"
+  description="Los documentos que vas a recibir y firmar si trabajamos juntos: requerimientos, propuesta con precio cerrado por etapa y contrato. Para leer, imprimir o guardar en PDF."
+>
+  <Nav />
+  <main id="contenido">
+    <Cabecera
+      titulo="Los papeles, antes de hablar."
+      tono="Los modelos de lo que vas a recibir y firmar si trabajamos juntos."
+      lead="Requerimientos, propuesta y contrato. Leelos, guardalos en PDF y comparalos con lo que te ofrezcan otros. Son ejemplos: los de tu proyecto llevan tus datos."
+      miga={{ href: "/#condiciones", label: "Lo que firmamos" }}
+    >
+      <button type="button" class="btn" data-print data-js>Guardar los tres en PDF</button>
+      <a class="btn ghost" href="#contacto">Hacernos una pregunta</a>
+    </Cabecera>
+
+    <section class="section tint" aria-label="Modelos">
+      <div class="wrap docs">
+        <nav class="indice" aria-label="Documentos">
+          {docs.map((d) => <a href={`#${d.id}`}>{d.t}</a>)}
+        </nav>
+        {
+          docs.map((d) => (
+            <article class="hoja" id={d.id} aria-labelledby={`${d.id}-t`}>
+              <div class="head">
+                <h2 id={`${d.id}-t`}>{d.t}</h2>
+                <span class="tag">Modelo</span>
+              </div>
+              <p class="cuando">{d.cuando}</p>
+              {d.tabla && (
+                <table>
+                  <thead>
+                    <tr><th>Etapa</th><th>Plazo</th><th>Precio</th></tr>
+                  </thead>
+                  <tbody>
+                    {d.tabla.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}
+                  </tbody>
+                </table>
+              )}
+              {d.secciones.map((s) => (
+                <div class="sec">
+                  <h3>{s.h}</h3>
+                  {s.p.map((t) => <p>{t}</p>)}
+                </div>
+              ))}
+              <div class="firmas">
+                {d.firmas.map((f) => <p>{f}</p>)}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+    <Contacto />
+  </main>
+  <Footer />
+  <Atajos />
+</Base>
+
+<script>
+  document.querySelector("[data-print]")?.addEventListener("click", () => print());
+</script>
+
+<style>
+  .docs {
+    display: grid;
+    gap: 32px;
+    justify-items: center;
+  }
+  .indice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    justify-self: start;
+  }
+  .indice a {
+    display: inline-block;
+    padding-block: 10px;
+    font-weight: 600;
+    text-decoration-color: var(--signal);
+  }
+  /* Cada documento es una hoja de papel, en los dos temas. */
+  .hoja {
+    --tinta: #12243a;
+    --raya: rgb(18 36 58 / 0.14);
+    width: 100%;
+    max-width: 760px;
+    padding: clamp(28px, 5vw, 64px);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--tinta);
+    box-shadow: var(--shadow);
+    scroll-margin-top: 96px;
+  }
+  .hoja ::selection {
+    background: var(--tinta);
+    color: #fff;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--tinta);
+  }
+  .head h2 {
+    font-size: var(--fs-2xl);
+  }
+  .tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(18 36 58 / 0.08);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .cuando {
+    margin-top: 14px;
+    color: rgb(18 36 58 / 0.68);
+    font-size: var(--fs-sm);
+  }
+  table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+  th {
+    padding: 10px 8px 8px 0;
+    border-bottom: 1px solid var(--raya);
+    color: rgb(18 36 58 / 0.68);
+    text-align: left;
+  }
+  td {
+    padding: 11px 8px 11px 0;
+    border-bottom: 1px solid var(--raya);
+    font-variant-numeric: tabular-nums;
+  }
+  td:first-child {
+    font-weight: 600;
+    font-variant-numeric: normal;
+  }
+  .sec {
+    display: grid;
+    gap: 4px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--raya);
+  }
+  .sec h3 {
+    font-size: var(--fs-md);
+  }
+  .sec p {
+    color: rgb(18 36 58 / 0.82);
+  }
+  .firmas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    margin-top: 56px;
+  }
+  .firmas p {
+    padding-top: 8px;
+    border-top: 1px solid var(--tinta);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+
+  /* Al imprimir o guardar en PDF: solo las hojas, una por página. */
+  @media print {
+    :global(.nav),
+    :global(footer),
+    :global(.top),
+    :global(#contacto),
+    :global(.atajos),
+    :global(.skip),
+    .indice {
+      display: none !important;
+    }
+    :global(body),
+    .section {
+      background: #fff !important;
+      padding: 0;
+    }
+    .hoja {
+      max-width: none;
+      padding: 0;
+      box-shadow: none;
+      break-after: page;
+    }
+  }
+</style>

@@ -9,6 +9,7 @@ const wa = whatsappUrl();
       <div class="side">
         <h2 id="contacto-title">Contanos qué necesitás.</h2>
         <p>Te responde {TEAM.slice(0, -1).map((m) => m.nombre.split(" ")[0]).join(", ")} o {TEAM.at(-1)!.nombre.split(" ")[0]}, en menos de un día hábil. Sin bots ni vendedores.</p>
+        <p class="clock" data-respuesta hidden></p>
         <ol class="next" aria-label="Qué pasa después de escribirnos">
           <li><b>Nos escribís</b> con dos o tres líneas.</li>
           <li><b>Te respondemos</b> y coordinamos una primera charla, gratis.</li>
@@ -75,7 +76,19 @@ const wa = whatsappUrl();
 </section>
 
 <script>
-  import { sendForm, CONTACT_EMAIL } from "../config";
+  import { sendForm, medir, CONTACT_EMAIL } from "../config";
+  import { ahoraEnCordoba, plazoRespuesta } from "../respuesta";
+
+  // La promesa de "un día hábil" hecha hora concreta, con el reloj de Córdoba. Se actualiza sola.
+  const clock = document.querySelector<HTMLElement>("[data-respuesta]")!;
+  const tick = () => {
+    const { dia, hora, min } = ahoraEnCordoba();
+    const hhmm = `${hora}:${String(min).padStart(2, "0")}`;
+    clock.innerHTML = `Son las <b>${hhmm}</b> en Córdoba. Si escribís ahora, te respondemos <b>${plazoRespuesta(dia, hora, min)}</b>.`;
+    clock.hidden = false;
+  };
+  tick();
+  setInterval(tick, 30_000);
   const box = document.querySelector<HTMLElement>("[data-contact]")!;
   const form = document.getElementById("contact-form") as HTMLFormElement;
   const status = document.getElementById("c-status")!;
@@ -135,6 +148,7 @@ const wa = whatsappUrl();
         result === "demo"
           ? "Modo prueba: el envío real se activa al configurar el formulario. Así lo va a ver el cliente."
           : `Gracias, ${data.nombre.split(/\s+/)[0]}. Te respondemos a ${data.contacto} en menos de un día hábil.`;
+      if (result === "sent") medir("contacto_enviado", { pagina: location.pathname });
       box.classList.add("is-done");
       form.hidden = true;
       done.hidden = false;
@@ -195,7 +209,7 @@ const wa = whatsappUrl();
   }
   .side {
     display: grid;
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     gap: 20px;
     padding: clamp(28px, 4vw, 56px);
     background: var(--paper);
@@ -207,6 +221,30 @@ const wa = whatsappUrl();
   .side > p {
     color: var(--ink-soft);
     font-size: var(--fs-lg);
+  }
+  /* El reloj de respuesta: un punto que late, como quien está conectado. */
+  .clock {
+    position: relative;
+    padding-left: 20px;
+    color: var(--ink-soft);
+  }
+  .clock b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.62em;
+    width: 8px;
+    height: 8px;
+    background: var(--success);
+    animation: late 2.4s var(--ease-out) infinite;
+  }
+  @keyframes late {
+    0% { box-shadow: 0 0 0 0 rgb(30 122 79 / 0.45); }
+    70%, 100% { box-shadow: 0 0 0 8px rgb(30 122 79 / 0); }
   }
   .next {
     margin: 0;

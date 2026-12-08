@@ -1,0 +1,85 @@
+---
+// Guía: cómo cruzar los cobros digitales con las ventas. Datos del Informe de Cobros en Pymes 2026
+// (Getnet y Somos Pymes), citados por iProfesional. No poner comisiones: cambian seguido.
+import Guia from "../layouts/Guia.astro";
+const fuente = "https://www.iprofesional.com/tecnologia/470266-la-paradoja-de-las-pymes-argentinas-cobro-100-digital-gestion-100-analogica";
+---
+
+<Guia
+  title="Cómo conciliar los cobros de Mercado Pago con tus ventas | Gavia"
+  description="Cómo cruzar los cobros de Mercado Pago, QR y transferencias con tus ventas, a mano y bien, y cuándo conviene automatizarlo. Guía para pymes argentinas."
+  titulo="Cobrás digital, ¿sabés qué te pagaron?"
+  tono="Cómo cruzar los cobros de Mercado Pago y las transferencias con tus ventas, y cuándo conviene que se haga solo."
+  lead="Cobrar por QR o transferencia es fácil. Saber qué venta pagó cada cobro y cuánto te quedó después de comisiones y retenciones, no tanto. Te contamos cómo hacerlo a mano, bien, y cuándo deja de convenir."
+  path="/conciliar-cobros-mercado-pago"
+  fecha="2026-12-08"
+  pantalla={{
+    titulo: "Cobros de hoy",
+    filas: [
+      ["Venta #2087, QR", "$ 46.230", "Conciliado"],
+      ["Venta #2086, transferencia", "$ 120.000", "Conciliado"],
+      ["Venta #2085, link de pago", "$ 83.400", "Sin cobrar"],
+    ],
+    aviso: "Comisiones del día: $ 3.870",
+    cambio: { fila: 2, chip: "Conciliado", aviso: "Todo conciliado, sin abrir tres apps" },
+  }}
+>
+  <Fragment slot="acciones">
+    <a class="btn" href="#contacto">Contanos cómo cobrás</a>
+    <a class="btn ghost" href="/servicios/automatizacion-e-integraciones">Ver automatización</a>
+  </Fragment>
+
+  <h2>No te pasa solo a vos.</h2>
+  <p>
+    En 2026, el 82% de las pymes argentinas cobra por transferencia y el 58% con QR, y la mayoría usa más de un medio a
+    la vez. Pero el <b>54% no conecta sus cobros con ningún sistema</b>, y el 43% no está seguro de cuánto le cobran
+    realmente de comisión.
+  </p>
+  <p class="fuente">
+    Fuente: Informe de Cobros en Pymes 2026, de Getnet y Somos Pymes, con 517 decisores. Citado por
+    <a href={fuente} target="_blank" rel="noopener">iProfesional</a>.
+  </p>
+  <p>
+    El resultado es conocido: el cobro deja registro, pero nadie lo une con la factura, el stock o el costo financiero.
+    A fin de mes aparecen diferencias que nadie sabe explicar, y el margen real queda en una suposición.
+  </p>
+
+  <h2>Cómo hacerlo a mano, bien.</h2>
+  <ol>
+    <li>
+      <b>Un número por venta.</b> Cada venta lleva un número, y ese número viaja con el cobro: en la descripción del
+      link de pago o en el concepto de la transferencia.
+    </li>
+    <li>
+      <b>Bajá los movimientos todos los días.</b> Mercado Pago y los bancos permiten descargar los movimientos en una
+      planilla. Una vez por día es mucho menos trabajo que una vez por mes.
+    </li>
+    <li>
+      <b>Cruzá por número, después por monto y fecha.</b> Lo que tiene número se une solo. Lo que no, se busca por
+      monto y día. Marcá cada venta como cobrada.
+    </li>
+    <li>
+      <b>Anotá lo que te llega, no lo que cobraste.</b> Comisión, cuotas y retenciones de cada cobro, por separado. Así
+      sabés el margen de verdad y no solo la facturación.
+    </li>
+    <li><b>Lo que no cruza, revisalo el mismo día.</b> Una diferencia de hoy se explica; una de hace tres semanas, no.</li>
+  </ol>
+
+  <h2>Cuándo conviene que se haga solo.</h2>
+  <p>
+    Si lo de arriba lo hace una persona todos los días, si cobrás por más de un medio o si a fin de mes siempre aparece
+    algo que no cierra, ya está costando más de lo que parece. Mercado Pago y muchos bancos permiten consultar los
+    cobros desde otro sistema, y ahí la conciliación se hace sola: cada cobro se une con su venta, con la comisión
+    descontada, y lo único que mirás es lo que no cruzó.
+  </p>
+  <p>
+    Es una de las automatizaciones más chicas y que más rápido se nota. Antes de cotizar, revisamos con vos cómo
+    cobrás hoy y te decimos si se puede conectar.
+  </p>
+
+  <p class="cierre">
+    ¿Querés ver cómo se vería? En la portada hay un ejemplo de
+    <a href="/#ejemplos">pantalla de cobros conciliados</a>. O <a href="#contacto">contanos cómo cobrás</a> y te
+    respondemos con lo que haríamos.
+  </p>
+</Guia>

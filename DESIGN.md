@@ -89,6 +89,8 @@ La seriedad sale de la calma: blanco y gris azulado alternados por sección, una
 - **Portada:** azul de marca, título en dos tonos y la propuesta escrita como objeto: una hoja de papel, marcada Ejemplo, que se firma al cargar y baja sobre la sección siguiente.
 - **Casos:** dos casos lado a lado con una captura cada uno y el mismo orden: qué le pasaba, qué hicimos, cómo y qué tiene hoy. Son prueba de la oferta, sin tarjetas.
 - **Lo que firmamos:** se lee como un contrato, con cláusulas numeradas y líneas de firma que incluyen la del cliente.
+- **¿Te conviene hacerlo a medida?** (diagnóstico): cuatro preguntas con opciones tocables (el radio es el cuadradito de la marca) y al lado un dictamen en papel que se escribe con cada respuesta y se firma al final. Puede decir "te alcanza con un programa que ya existe": es la prueba de honestidad del sitio. El botón precarga el contacto.
+- **Reloj de respuesta** (Contacto): la hora de Córdoba y el plazo concreto ("te respondemos mañana antes de las 10:11"), con un punto verde que late. La regla vive en `src/respuesta.ts`.
 
 La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" y la línea de rumbo; no en la decoración.
 
@@ -144,13 +146,14 @@ La metáfora náutica vive en el nombre, el logo, la frase "Software con rumbo" 
 
 Contenedor de hasta 1600px con margen lateral fluido. Cada sección abre con título y bajada a la izquierda (máximo 760px de ancho) y después el contenido. Las secciones alternan fondo blanco y gris azulado:
 
-Hero (gris) → Qué hacemos (blanco) → ¿Te suena alguna? (gris) → Cómo trabajamos (azul marino, fijo) → Lo que firmamos (gris) → Lo que ya construimos (blanco) → Equipo (gris) → Preguntas (blanco) → Contacto (gris) → pie azul marino.
+Hero (azul) → ¿Te suena alguna? (blanco) → Qué hacemos (gris) → Diagnóstico (blanco) → Cómo trabajamos (azul marino, fijo) → Lo que firmamos (gris) → Lo que ya construimos (blanco) → Equipo (gris) → Preguntas (blanco) → Contacto (gris) → pie azul marino.
 
 El texto vive en el contenedor (hasta 1600px); las imágenes del hero y las secciones azul marino van de borde a borde.
 
 - **Portada:** texto a la izquierda y la hoja de la propuesta a la derecha. Bajo 1000px se apila.
 - **Qué hacemos:** cinco servicios en fila con un filete de 2px arriba de cada uno que se dibuja al aparecer; 3 y 2 columnas en pantallas menores, 1 en celular. No son tarjetas.
 - **Cómo trabajamos:** en pantallas grandes queda fija, con las etapas a la izquierda y los documentos apilados a la derecha. En el celular es una lista con la línea de rumbo y cada documento plegado.
+- **Páginas internas**: servicios (`/servicios/[slug]`) y rubros (`/software-para-...`) comparten `Landing.astro`; las guías usan el layout `Guia.astro` (columna de lectura de 68ch, cada dato con su fuente en chico); `/modelos` muestra requerimientos, propuesta y contrato como hojas de papel que se guardan en PDF con la impresión del navegador. Todas: cabecera azul corta (`Cabecera.astro`) con miga, título en dos tonos y acciones; después secciones alternas y el mismo Contacto. En servicios, los cinco pasos van sobre una línea de rumbo chica que se traza al aparecer. Entre páginas, transición nativa del navegador (`@view-transition`). La cabecera lleva a la derecha una pantalla de ejemplo (`Pantalla.astro`, papel en los dos temas): las filas entran una por una y a los 2,6 s una fila cambia de estado sola (el turno se confirma, el cobro se concilia). La prueba de servicios y rubros muestra la captura real solo cuando la prueba es ese proyecto. Las guías tienen a la derecha un índice fijo con la línea de rumbo que avanza con la lectura.
 - **Equipo:** tres tarjetas con iniciales (después, fotos), formación, una línea y links.
 
 ## Elevation & Depth

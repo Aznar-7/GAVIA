@@ -1,0 +1,216 @@
+---
+// Una ventana del sistema, con datos inventados y marcada "Ejemplo". Va en la cabecera de las
+// páginas internas: las filas entran una por una y, si hay "cambio", a los segundos una fila
+// cambia de estado sola (el turno se confirma, el cobro se concilia). Papel en los dos temas.
+// Sin JS o con "reducir movimiento" se ve quieta, en el estado inicial.
+export type DatosPantalla = {
+  titulo: string;
+  filas: [string, string, string][];
+  aviso: string;
+  /** A los segundos, la fila cambia de estado (y de valor, si viene "b"). */
+  cambio?: { fila: number; chip: string; aviso: string; b?: string };
+};
+interface Props {
+  d: DatosPantalla;
+}
+const { d } = Astro.props;
+// Estados que se pintan en naranja: lo que todavía pide atención.
+const malos = ["Reponer", "Pendiente", "Sin cobrar", "Nueva", "Alerta", "Borrador", "Sin confirmar", "Revisar", "A mano"];
+const tono = (chip: string) => (malos.includes(chip) ? "chip warn" : "chip");
+---
+
+<div
+  class="screen"
+  role="img"
+  aria-label={`Pantalla de ejemplo: ${d.titulo}`}
+  data-pantalla={d.cambio ? JSON.stringify({ ...d.cambio, ok: !malos.includes(d.cambio.chip) }) : undefined}
+>
+  <div class="bar">
+    <span>{d.titulo}</span>
+    <span class="tag">Ejemplo</span>
+  </div>
+  <ul>
+    {
+      d.filas.map(([a, b, chip], k) => (
+        <li style={`--r:${k}`}>
+          <span class="a">{a}</span>
+          <span class="b">{b}</span>
+          <span class={tono(chip)}>{chip}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="notice"><span class="dot" aria-hidden="true"></span><span data-aviso>{d.aviso}</span></p>
+</div>
+
+<script>
+  // El cambio en vivo: una sola vez, cuando la pantalla ya terminó de entrar.
+  if (!document.documentElement.classList.contains("reduce")) {
+    document.querySelectorAll<HTMLElement>("[data-pantalla]").forEach((s) => {
+      const c = JSON.parse(s.dataset.pantalla!) as { fila: number; chip: string; aviso: string; b?: string; ok: boolean };
+      setTimeout(() => {
+        const fila = s.querySelectorAll("li")[c.fila];
+        const chip = fila?.querySelector(".chip");
+        if (!chip) return;
+        if (c.b) fila.querySelector(".b")!.textContent = c.b;
+        chip.textContent = c.chip;
+        chip.classList.toggle("warn", !c.ok);
+        chip.classList.add("flip");
+        s.querySelector("[data-aviso]")!.textContent = c.aviso;
+        s.querySelector(".notice")!.classList.add("flip");
+      }, 2600);
+    });
+  }
+</script>
+
+<style>
+  .screen {
+    --tinta: #12243a;
+    --raya: rgb(18 36 58 / 0.12);
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--tinta);
+    font-size: var(--fs-sm);
+    box-shadow: 0 2px 4px rgb(8 18 30 / 0.2), 0 32px 64px rgb(8 18 30 / 0.34);
+  }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 2px solid var(--tinta);
+    font: 600 var(--fs-lg) / 1.2 var(--display);
+    letter-spacing: -0.01em;
+  }
+  .tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(18 36 58 / 0.08);
+    font: 600 var(--fs-xs) / 1.5 var(--body);
+    letter-spacing: 0;
+  }
+  ul {
+    margin: 0;
+    padding: 0 18px;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--raya);
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+  .a {
+    font-weight: 600;
+  }
+  .b {
+    color: rgb(18 36 58 / 0.68);
+    white-space: nowrap;
+  }
+  /* Colores fijos: la pantalla es papel también en modo oscuro. */
+  .chip {
+    min-width: 96px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e6f2ec;
+    color: #1e7a4f;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
+  }
+  .chip.warn {
+    background: #fdece3;
+    color: #b4461a;
+  }
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: #f1f4f7;
+    color: rgb(18 36 58 / 0.82);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  /* El cuadradito de la marca, latiendo: el sistema está andando. */
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background: var(--signal);
+  }
+
+  :global(html.js:not(.reduce)) li {
+    animation: row 600ms var(--ease-out) both;
+    animation-delay: calc(500ms + var(--r) * 120ms);
+  }
+  :global(html.js:not(.reduce)) .chip {
+    animation: pop 450ms var(--ease-out) both;
+    animation-delay: calc(700ms + var(--r) * 120ms);
+  }
+  :global(html.js:not(.reduce)) .dot {
+    animation: late 2.4s var(--ease-out) 1.2s infinite;
+  }
+  :global(html.js:not(.reduce)) .chip:global(.flip) {
+    animation: flip 520ms var(--ease-out) both;
+  }
+  .notice:global(.flip) [data-aviso] {
+    animation: write 700ms var(--ease-out) both;
+  }
+  @keyframes row {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+  @keyframes flip {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(0.82);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes late {
+    0% {
+      box-shadow: 0 0 0 0 rgb(240 106 42 / 0.5);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px rgb(240 106 42 / 0);
+    }
+  }
+  @media (max-width: 480px) {
+    li {
+      gap: 10px;
+    }
+    .chip {
+      min-width: 0;
+    }
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+// Guía para la búsqueda "software a medida o enlatado": la respuesta honesta, incluso cuando es
+// que no nos necesitás, y el diagnóstico de cuatro preguntas al final.
+// Sin montos: los precios no se publican (ver PRODUCT.md).
+import Guia from "../layouts/Guia.astro";
+import Diagnostico from "../components/Diagnostico.astro";
+
+const caminos = [
+  {
+    t: "Un programa que ya existe",
+    filas: [
+      ["Cómo se paga", "Una cuota por mes, muchas veces por usuario o por módulo."],
+      ["Cuándo arrancás", "En días: te registrás y lo configurás."],
+      ["Qué se adapta", "Vos a él. Lo que no hace, queda por fuera."],
+      ["De quién es", "Del proveedor. Si sube el precio o cierra, te mudás."],
+    ],
+  },
+  {
+    t: "Software a medida",
+    filas: [
+      ["Cómo se paga", "Por etapas al construirlo; después, hosting y mantenimiento opcional."],
+      ["Cuándo arrancás", "En semanas: entre 4 y 8 para un sistema chico, con entregas cada dos."],
+      ["Qué se adapta", "Él a vos: hace lo que tu empresa hace, como lo hace."],
+      ["De quién es", "Tuyo, con el código y la documentación."],
+    ],
+  },
+];
+---
+
+<Guia
+  title="¿Software a medida o un programa que ya existe? | Gavia"
+  description="Cómo decidir entre un sistema a medida y un programa enlatado para tu pyme: cuatro preguntas, lo que implica cada camino y un diagnóstico gratis. Te lo dice un estudio de Córdoba."
+  titulo="¿A medida o enlatado?"
+  tono="Cómo decidirlo sin que nadie te venda nada. Te lo dice un estudio que hace software a medida."
+  lead="Si lo que necesitás es lo mismo que necesita cualquier negocio, usá un programa que ya existe. A medida conviene cuando tu forma de trabajar es lo que te diferencia, o cuando los programas que probaste te obligan a hacer todo por fuera."
+  path="/a-medida-o-enlatado"
+  fecha="2026-12-08"
+  pantalla={{
+    titulo: "Lo que hoy se hace por fuera",
+    filas: [
+      ["Pedidos", "WhatsApp", "A mano"],
+      ["Stock", "Excel", "A mano"],
+      ["Cobros", "Mercado Pago", "A mano"],
+    ],
+    aviso: "3 tareas que tu programa actual no cubre",
+    cambio: { fila: 0, chip: "Conectado", aviso: "Lo que falta, armado a medida" },
+  }}
+>
+  <Fragment slot="acciones">
+    <a class="btn" href="#diagnostico">Hacer el diagnóstico</a>
+    <a class="btn ghost" href="#contacto">Preguntarnos directo</a>
+  </Fragment>
+
+  <h2>Cuatro preguntas para decidir.</h2>
+  <h3>¿Lo hace igual cualquier negocio?</h3>
+  <p>
+    Facturar, cobrar o liquidar sueldos funciona parecido en todas las empresas, y para eso hay programas probados.
+    Rehacerlo a medida casi nunca conviene. Distinto es tu forma de tomar pedidos, de producir o de atender: si eso es
+    lo que te hace distinto, un programa genérico te va a pedir que lo cambies.
+  </p>
+  <h3>¿Tiene que conectarse con algo?</h3>
+  <p>
+    Si lo nuevo tiene que hablar con tus planillas, con otro programa o con una máquina, preguntá antes si se puede.
+    Muchos programas no dejan, y ahí empieza el trabajo a mano: pasar datos de un lado a otro.
+  </p>
+  <h3>¿Cuánta gente lo va a usar?</h3>
+  <p>
+    Los programas que se pagan por mes suelen cobrar por persona. Con dos usuarios es poco; con quince, la cuota se
+    vuelve un gasto fijo importante. Un sistema a medida no cobra por usuario: lo usa toda la gente que necesites.
+  </p>
+  <h3>¿Ya probaste algo?</h3>
+  <p>
+    Si todavía no probaste ningún programa, probá uno: muchos tienen prueba gratis. Si ya probaste y terminaste haciendo
+    todo en Excel igual, eso te dice algo: tu forma de trabajar no entra en el molde.
+  </p>
+
+  <Fragment slot="despues">
+    <section class="section tint" aria-labelledby="caminos-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="caminos-title" data-reveal>Lo que implica cada camino.</h2>
+          <p data-reveal style="--d:1">Ninguno es mejor siempre. Depende de lo que necesitás hoy y de cuánto vas a crecer.</p>
+        </div>
+        <div class="caminos">
+          {
+            caminos.map((c, i) => (
+              <div class="camino" data-reveal style={`--d:${i}`}>
+                <h3>{c.t}</h3>
+                <dl>
+                  {c.filas.map(([k, v]) => (
+                    <div>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))
+          }
+        </div>
+        <div class="medio" data-reveal>
+          <h3>Y el camino del medio.</h3>
+          <p>
+            Muchas veces lo mejor es combinar: un programa conocido para lo estándar y algo a medida para lo que le
+            falta, como conectarlo con tus planillas o automatizar la tarea que alguien repite todos los días.
+            <a href="/servicios/automatizacion-e-integraciones">Ver automatización e integraciones</a>
+          </p>
+        </div>
+      </div>
+    </section>
+    <Diagnostico />
+  </Fragment>
+</Guia>
+
+<style>
+  .caminos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px clamp(32px, 4vw, 64px);
+  }
+  .camino h3 {
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    font-size: var(--fs-xl);
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 10em minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  dt {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .medio {
+    display: grid;
+    gap: 10px;
+    max-width: 70ch;
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+  .medio h3 {
+    font-size: var(--fs-xl);
+  }
+  .medio p {
+    color: var(--ink-soft);
+    font-size: var(--fs-lg);
+  }
+  .medio a {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-color: var(--signal);
+  }
+  @media (max-width: 1000px) {
+    .caminos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    dl div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+</style>

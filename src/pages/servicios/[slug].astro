@@ -1,0 +1,14 @@
+---
+// Una página por servicio (src/servicios.ts). Astro arma una página estática por cada uno
+// con getStaticPaths; el contenido lo dibuja Landing.astro.
+import type { GetStaticPaths } from "astro";
+import Landing from "../../components/Landing.astro";
+import { SERVICIOS, type Servicio } from "../../servicios";
+
+export const getStaticPaths = (() => SERVICIOS.map((s) => ({ params: { slug: s.slug }, props: { s } }))) satisfies GetStaticPaths;
+
+const { s } = Astro.props as { s: Servicio };
+const otros = SERVICIOS.filter((o) => o.slug !== s.slug).map((o) => ({ href: `/servicios/${o.slug}`, label: o.tipo }));
+---
+
+<Landing p={s} path={`/servicios/${s.slug}`} otros={otros} otrosLabel="Otros servicios" />
