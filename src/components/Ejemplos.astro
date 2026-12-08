@@ -5,6 +5,20 @@
 // Son ejemplos de lo que se puede construir, no clientes.
 type Fila = [string, string, string?];
 const casos: { hoy: string; con: string; detalle: string; pantalla: string; filas: Fila[]; aviso: string }[] = [
+  // Primero: más de la mitad de las pymes cobra digital y no conecta los cobros con ningún sistema
+  // (Informe de Cobros en Pymes 2026, Getnet y Somos Pymes).
+  {
+    hoy: "Los cobros de Mercado Pago y las transferencias se cruzan a mano con las ventas.",
+    con: "Una conciliación que cruza cada cobro con su venta.",
+    detalle: "Cada cobro se une solo con su venta, con la comisión descontada. Ves cuánto te quedó de verdad y qué falta cobrar, sin abrir tres apps.",
+    pantalla: "Cobros de hoy",
+    filas: [
+      ["Venta #2087, Mercado Pago", "$ 46.230 netos", "Conciliado"],
+      ["Venta #2086, transferencia", "$ 120.000", "Conciliado"],
+      ["Venta #2085, cuenta corriente", "$ 83.400", "Sin cobrar"],
+    ],
+    aviso: "Comisiones del día: $ 3.870",
+  },
   {
     hoy: "El stock vive en una planilla que nadie actualiza a tiempo.",
     con: "Un sistema de stock que avisa cuándo reponer.",
@@ -66,7 +80,7 @@ const casos: { hoy: string; con: string; detalle: string; pantalla: string; fila
     aviso: "4 de 9 entregas hechas",
   },
 ];
-const malos = ["Reponer", "Pendiente"];
+const malos = ["Reponer", "Pendiente", "Sin cobrar"];
 ---
 
 <section class="section" id="ejemplos" aria-labelledby="ejemplos-title">
