@@ -1,437 +1,195 @@
 ---
-// La entrada: resultado primero y producto en vivo.
-// Izquierda: una frase que el visitante arma, "[Los pedidos] de [tu distribuidora], en un solo lugar."
-// El final cambia con lo que elige; abajo, cómo es hoy y lo que le armamos.
-// Derecha: la pantalla del sistema que le armaríamos, que se rearma cada vez que cambia la frase.
-// Las partes elegibles muestran el texto elegido (puede ocupar varias líneas) y tienen encima un
-// select nativo invisible, que es el control real. Todo es un ejemplo y lo dice.
-// Sin JS: la frase y la pantalla del primer caso, y los selects igual se pueden usar.
-import { whatsappUrl } from "../config";
-import { RUBROS } from "../rubros";
-
+// La entrada: una carta de rumbo. Toda la portada es una carta náutica en el azul de la marca.
+// Al cargar, una línea de rumbo naranja navega en zigzag (como un velero que bordea) por cuatro
+// problemas típicos de una pyme; en cada punto el problema se tacha y aparece lo que hacemos.
+// Al final la línea dibuja la G del logo y engorda hasta ser la marca, con el punto naranja
+// que late como un faro. Todo en CSS (más un <animateMotion> para la proa): sin JS, y con
+// "reducir movimiento" se ve directo el estado final.
 const en = Astro.currentLocale === "en";
-const wa = whatsappUrl();
-
-type Fila = [string, string, string];
-type Caso = { v: string; sel: string; fin: string; hoy: string; r: string; pantalla: string; filas: Fila[]; aviso: string };
-
-const rubros = en
-  ? [
-      { v: "distribuidora", t: "your distribution business" },
-      { v: "comercio", t: "your shop" },
-      { v: "consultorio", t: "your clinic" },
-      { v: "inmobiliaria", t: "your real estate agency" },
-      { v: "fabrica", t: "your factory" },
-      { v: "estudio", t: "your firm" },
-    ]
-  : [
-      { v: "distribuidora", t: "tu distribuidora" },
-      { v: "comercio", t: "tu comercio" },
-      { v: "consultorio", t: "tu consultorio" },
-      { v: "inmobiliaria", t: "tu inmobiliaria" },
-      { v: "fabrica", t: "tu fábrica" },
-      { v: "estudio", t: "tu estudio" },
-    ];
-
-const casos: Caso[] = en
-  ? [
-      {
-        v: "pedidos", sel: "The orders", fin: "all in one place.",
-        hoy: "Today they come in over WhatsApp and someone retypes them.",
-        r: "We'd build you a portal where customers order on their own and you see every order organized.",
-        pantalla: "Today's orders",
-        filas: [["#1042 Almacén Sur", "3 boxes", "New"], ["#1041 Kiosco Centro", "1 box", "Preparing"], ["#1040 Dietética Norte", "5 boxes", "On its way"]],
-        aviso: "Order #1043 received a minute ago",
-      },
-      {
-        v: "stock", sel: "The stock", fin: "always up to date.",
-        hoy: "Today it lives in a spreadsheet nobody updates on time.",
-        r: "We'd build you a system that deducts every sale and tells you when to restock.",
-        pantalla: "Stock",
-        filas: [["Flour 000", "12 units", "Restock"], ["Sunflower oil", "48 units", "OK"], ["Sugar", "6 units", "Restock"]],
-        aviso: "Alert sent: 2 products to restock",
-      },
-      {
-        v: "turnos", sel: "The appointments", fin: "never overlapping.",
-        hoy: "Today they're booked over WhatsApp and sometimes clash.",
-        r: "We'd build you online booking that never double-books and reminds every customer.",
-        pantalla: "Tomorrow's schedule",
-        filas: [["09:00", "Martina G.", "Confirmed"], ["10:30", "Lucas P.", "Reminded"], ["12:00", "Free", "Available"]],
-        aviso: "Reminders sent at 8:00",
-      },
-      {
-        v: "cobros", sel: "The payments", fin: "matched to every sale.",
-        hoy: "Today you match them by hand against the app and the bank.",
-        r: "We'd build you reconciliation that ties each payment to its sale, with fees deducted.",
-        pantalla: "Today's payments",
-        filas: [["Sale #2087, card", "$462.30", "Matched"], ["Sale #2086, transfer", "$1,200.00", "Matched"], ["Sale #2085, on account", "$834.00", "Unpaid"]],
-        aviso: "Fees today: $38.70",
-      },
-      {
-        v: "numeros", sel: "The numbers", fin: "ready without building them.",
-        hoy: "Today the monthly report is copy and paste.",
-        r: "We'd build you a report that puts itself together from what you already enter.",
-        pantalla: "This month",
-        filas: [["Sales", "$48,200", "Up to date"], ["Orders", "312", "Up to date"], ["Collected", "$41,000", "Up to date"]],
-        aviso: "Updated 5 minutes ago",
-      },
-      {
-        v: "tareas", sel: "The repetitive tasks", fin: "done on their own.",
-        hoy: "Today someone copies data from one program to another.",
-        r: "We'd connect your programs so nobody has to copy data by hand.",
-        pantalla: "Automatic tasks",
-        filas: [["Supplier invoices", "4 new", "Entered"], ["Payments to the sheet", "32", "Copied"], ["Customer notices", "18", "Sent"]],
-        aviso: "Nobody copied data by hand today",
-      },
-    ]
-  : [
-      {
-        v: "pedidos", sel: "Los pedidos", fin: "en un solo lugar.",
-        hoy: "Hoy llegan por WhatsApp y alguien los pasa a mano.",
-        r: "Te armamos un portal donde tus clientes piden solos y vos ves cada pedido ordenado.",
-        pantalla: "Pedidos de hoy",
-        filas: [["#1042 Almacén Sur", "3 cajas", "Nuevo"], ["#1041 Kiosco Centro", "1 caja", "Preparando"], ["#1040 Dietética Norte", "5 cajas", "En camino"]],
-        aviso: "Pedido #1043 recibido hace un minuto",
-      },
-      {
-        v: "stock", sel: "El stock", fin: "siempre al día.",
-        hoy: "Hoy vive en un Excel que nadie actualiza a tiempo.",
-        r: "Te armamos un sistema que descuenta cada venta y te avisa cuándo reponer.",
-        pantalla: "Stock",
-        filas: [["Harina 000", "12 u.", "Reponer"], ["Aceite girasol", "48 u.", "Bien"], ["Azúcar", "6 u.", "Reponer"]],
-        aviso: "Aviso enviado: 2 productos por reponer",
-      },
-      {
-        v: "turnos", sel: "Los turnos", fin: "sin pisarse.",
-        hoy: "Hoy se dan por WhatsApp y a veces se superponen.",
-        r: "Te armamos una agenda online que no deja reservar dos veces y le recuerda el turno a cada cliente.",
-        pantalla: "Agenda de mañana",
-        filas: [["09:00", "Martina G.", "Confirmado"], ["10:30", "Lucas P.", "Recordado"], ["12:00", "Libre", "Disponible"]],
-        aviso: "Recordatorios enviados a las 8:00",
-      },
-      {
-        v: "cobros", sel: "Los cobros", fin: "cruzados solos con cada venta.",
-        hoy: "Hoy los cruzás a mano con Mercado Pago y el banco.",
-        r: "Te armamos una conciliación que une cada cobro con su venta, con la comisión descontada.",
-        pantalla: "Cobros de hoy",
-        filas: [["Venta #2087, QR", "$ 46.230", "Conciliado"], ["Venta #2086, transferencia", "$ 120.000", "Conciliado"], ["Venta #2085, cuenta corriente", "$ 83.400", "Sin cobrar"]],
-        aviso: "Comisiones del día: $ 3.870",
-      },
-      {
-        v: "numeros", sel: "Los números", fin: "listos sin armarlos.",
-        hoy: "Hoy el reporte del mes se arma copiando y pegando.",
-        r: "Te armamos un reporte que se arma solo con lo que ya cargás.",
-        pantalla: "Este mes",
-        filas: [["Ventas", "$ 4.820.000", "Al día"], ["Pedidos", "312", "Al día"], ["Cobrado", "$ 4.100.000", "Al día"]],
-        aviso: "Actualizado hace 5 minutos",
-      },
-      {
-        v: "tareas", sel: "Las tareas repetidas", fin: "hechas solas.",
-        hoy: "Hoy alguien pasa datos a mano de un programa a otro.",
-        r: "Te conectamos los programas que ya usás para que nadie copie datos a mano.",
-        pantalla: "Tareas automáticas",
-        filas: [["Facturas de proveedores", "4 nuevas", "Cargadas"], ["Cobros a la planilla", "32", "Pasados"], ["Aviso a clientes", "18", "Enviados"]],
-        aviso: "Hoy nadie copió datos a mano",
-      },
-    ];
-
-// Estados que se pintan en naranja: lo que todavía pide atención.
-const atencion = ["Reponer", "Sin cobrar", "Nuevo", "Restock", "Unpaid", "New"];
-
-// Rubros con página propia (solo en español): el link aparece debajo de las acciones.
-const paginas: Record<string, { href: string; t: string }> = en
-  ? {}
-  : Object.fromEntries(
-      RUBROS.map((r) => [r.slug.replace("software-para-", "").replace(/s$/, ""), { href: `/${r.slug}`, t: r.corto.toLowerCase() }]),
-    );
 
 const t = en
   ? {
-      sr: "Gavia, custom software for small and mid-sized companies.",
-      de: "of",
-      queLabel: "What you want in order",
-      rubroLabel: "Your type of business",
-      escrito: "Before we start, you get in writing what it does, how long it takes and what it costs.",
-      cta: "Tell us about yours",
-      ver: "See what we do",
-      paginaPre: "",
-      proof: "We're currently building the system for Propier, a real estate agency in Córdoba, Argentina.",
-      proofLink: "See our work",
-      free: "The first call is free.",
-      wa: "Message us on WhatsApp",
-      ejemplo: "Example",
-      pantallaAria: "Example screen of the system",
-      pedido: "I'd like {q} of {r} {f}",
+      h1a: "Put your business on course",
+      h1b: "with custom software.",
+      lead: "We take what's scattered today across WhatsApp, spreadsheets and paper and turn it into one system built around how you work. We design it, build it and keep it running, from Córdoba, Argentina.",
+      cta: "Tell us about your project",
+      ver: "See what we build",
+      datos: ["The first call is free.", "Fixed price for each stage.", "The people who answer are the people who code."],
+      puntos: [
+        ["Orders over WhatsApp", "Ordering portal"],
+        ["Stock in a spreadsheet", "Stock always up to date"],
+        ["Payments nobody matches", "Automatic reconciliation"],
+        ["Machines with no data", "Connected sensors"],
+      ],
+      boca: ["One system,", "built around you."],
+      aria: "A course line goes through orders over WhatsApp, stock in a spreadsheet, unmatched payments and machines with no data, turns each one into its solution and ends in the Gavia logo: one system, built around you.",
     }
   : {
-      sr: "Gavia, software a medida para pymes.",
-      de: "de",
-      queLabel: "Qué querés ordenar",
-      rubroLabel: "Tu rubro",
-      escrito: "Antes de empezar te damos por escrito qué hace, cuánto tarda y cuánto cuesta.",
-      cta: "Contanos el tuyo",
-      ver: "Ver qué hacemos",
-      paginaPre: "Mirá cómo lo hacemos para",
-      proof: "Hoy estamos construyendo el sistema de Propier, una inmobiliaria de Córdoba.",
-      proofLink: "Ver lo que construimos",
-      free: "La primera charla es gratis.",
-      wa: "Escribinos por WhatsApp",
-      ejemplo: "Ejemplo",
-      pantallaAria: "Pantalla de ejemplo del sistema",
-      pedido: "Quiero {q} de {r} {f}",
+      h1a: "Le damos rumbo a tu empresa",
+      h1b: "con software a medida.",
+      lead: "Juntamos lo que hoy tenés repartido entre WhatsApp, planillas y papeles en un sistema hecho a la medida de cómo trabajás. Lo diseñamos, lo construimos y lo mantenemos, desde Córdoba.",
+      cta: "Contanos tu proyecto",
+      ver: "Ver lo que construimos",
+      datos: ["La primera charla es gratis.", "Precio cerrado por etapa.", "Te responde el mismo equipo que programa."],
+      puntos: [
+        ["Pedidos por WhatsApp", "Portal de pedidos"],
+        ["Stock en un Excel", "Stock siempre al día"],
+        ["Cobros sin conciliar", "Conciliación automática"],
+        ["Máquinas sin datos", "Sensores conectados"],
+      ],
+      boca: ["Un solo sistema,", "hecho a tu medida."],
+      aria: "Una línea de rumbo pasa por pedidos por WhatsApp, stock en un Excel, cobros sin conciliar y máquinas sin datos, convierte cada uno en su solución y termina en el logo de Gavia: un solo sistema, hecho a tu medida.",
     };
 
-const c0 = casos[0];
-const pagina0 = paginas[rubros[0].v];
-const datos = {
-  casos: Object.fromEntries(casos.map((c) => [c.v, c])),
-  rubros: Object.fromEntries(rubros.map((r) => [r.v, r.t])),
-  paginas,
-  atencion,
-  pedido: t.pedido,
-};
+// Carta de 800 × 640. El rumbo: entra por abajo a la izquierda y bordea en zigzag.
+// lado: dónde va el rótulo respecto del punto; las clases "m-" lo cambian en el celular.
+const W = 800, H = 640;
+const inicio: [number, number] = [-60, 650];
+const puntos = [
+  { x: 120, y: 470, lado: "der" },
+  { x: 70, y: 230, lado: "izq m-abajo" },
+  { x: 330, y: 120, lado: "arriba" },
+  { x: 600, y: 190, lado: "der m-izq" },
+];
+// La G del logo (viewBox 48, trazo "M40 9H9v30h30V26H26"), a escala 9 y corrida a (400, 249).
+const S = 9, OX = 400, OY = 249;
+const g = ([x, y]: number[]) => [OX + x * S, OY + y * S] as [number, number];
+const marca = [[40, 9], [9, 9], [9, 39], [39, 39], [39, 26], [26, 26]].map(g);
+const cuadro = { x: OX + 20 * S, y: OY + 21 * S, l: 11 * S };
+
+const ruta = [inicio, ...puntos.map((p) => [p.x, p.y] as [number, number]), marca[0]];
+const d = (pts: [number, number][]) => "M" + pts.map((p) => p.join(" ")).join("L");
+const largo = (pts: [number, number][]) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+const lRuta = largo(ruta), lMarca = largo(marca), total = lRuta + lMarca;
+
+// Tiempos (s): la proa avanza a velocidad constante; cada punto se marca cuando ella llega.
+const T0 = 0.5, DUR = 3.4;
+const tRuta = (DUR * lRuta) / total;
+const llegada = puntos.map((_, i) => T0 + (DUR * largo(ruta.slice(0, i + 2))) / total);
+const fin = T0 + DUR;
+
+const pct = (v: number, de: number) => `${((v / de) * 100).toFixed(3)}%`;
+// Sondas y curvas de nivel: el detalle que hace que se lea como carta y no como gráfico.
+const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, "23"], [30, 120, "9"], [720, 90, "27"], [380, 420, "16"]];
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title" data-hero={JSON.stringify(datos)}>
-  <div class="wrap stage">
+<section class="hero" id="top" aria-labelledby="hero-title" style={`--t0:${T0}s;--tr:${tRuta.toFixed(3)}s;--tm:${(DUR - tRuta).toFixed(3)}s;--fin:${fin.toFixed(3)}s`}>
+  <div class="wrap grid">
     <div class="copy">
-      <h1 id="hero-title" class="frase">
-        <span class="sr-only">{t.sr}</span>
-        <label class="pick">
-          <span class="sr-only">{t.queLabel}</span>
-          <span class="val" aria-hidden="true" data-val>{c0.sel}</span>
-          <select name="que" data-que>
-            {casos.map((c) => <option value={c.v}>{c.sel}</option>)}
-          </select>
-        </label>
-        <span class="de">{t.de}</span>
-        <label class="pick">
-          <span class="sr-only">{t.rubroLabel}</span>
-          <span class="val" aria-hidden="true" data-val>{rubros[0].t}</span><span class="coma" aria-hidden="true">,</span>
-          <select name="rubro" data-rubro>
-            {rubros.map((r) => <option value={r.v}>{r.t}</option>)}
-          </select>
-        </label>
-        <span class="fin" data-fin>{c0.fin}</span>
+      <h1 id="hero-title">
+        {t.h1a} <span class="tono">{t.h1b}</span>
       </h1>
-
-      <div class="respuesta" aria-live="polite">
-        <p class="hoy" data-hoy>{c0.hoy}</p>
-        <p class="dice" data-dice>{c0.r}</p>
-      </div>
-
-      <p class="escrito">{t.escrito}</p>
+      <p class="lead">{t.lead}</p>
       <div class="actions">
-        <a class="btn" href="#contacto" data-pedido>{t.cta}</a>
-        <a class="btn ghost" href="#servicios">{t.ver}</a>
+        <a class="btn" href="#contacto">{t.cta}</a>
+        <a class="btn ghost" href="#casos">{t.ver}</a>
       </div>
-      <a class="rubro-link" href={pagina0?.href ?? "#"} data-pagina hidden={!pagina0}>
-        {t.paginaPre} <span data-pagina-t>{pagina0?.t}</span>
-      </a>
-      <p class="note">
-        {t.proof} <a href="#casos">{t.proofLink}</a>
-        <br />{t.free}
-        {wa && <a href={wa} target="_blank" rel="noopener">{t.wa}</a>}
-      </p>
+      <ul class="datos">
+        {t.datos.map((x) => <li>{x}</li>)}
+      </ul>
     </div>
 
-    <!-- El producto en vivo: la pantalla del sistema para la frase elegida. -->
-    <figure class="screen" role="img" aria-label={`${t.pantallaAria}: ${c0.pantalla}`} data-screen>
-      <div class="bar">
-        <span data-titulo>{c0.pantalla}</span>
-        <span class="tag">{t.ejemplo}</span>
-      </div>
-      <ul data-filas>
-        {
-          c0.filas.map(([a, b, c], k) => (
-            <li style={`--r:${k}`}>
-              <span class="a">{a}</span>
-              <span class="b">{b}</span>
-              <span class:list={["chip", { warn: atencion.includes(c) }]}>{c}</span>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="notice"><span class="dot" aria-hidden="true"></span><span data-aviso>{c0.aviso}</span></p>
+    <figure class="carta" role="img" aria-label={t.aria}>
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <g class="fondo">
+          <path d="M0 360 C120 330 180 280 260 300 S420 380 470 300 S560 170 800 210" />
+          <path d="M0 250 C90 220 140 160 230 180 S380 250 430 170 S560 40 800 90" />
+          {sondas.map(([x, y, n]) => <text x={x} y={y}>{n}</text>)}
+        </g>
+        <path class="ruta" d={d(ruta)} pathLength="1" />
+        <path class="g" d={d(marca)} />
+        <path class="traza" d={d(marca)} pathLength="1" />
+        {puntos.map((p, i) => <rect class="wp" x={p.x - 7} y={p.y - 7} width="14" height="14" style={`--d:${llegada[i].toFixed(3)}s`} />)}
+        <rect class="faro" x={cuadro.x} y={cuadro.y} width={cuadro.l} height={cuadro.l} />
+        <rect class="cuadro" x={cuadro.x} y={cuadro.y} width={cuadro.l} height={cuadro.l} />
+        <g class="proa">
+          <path d="M-9 -7 L9 0 L-9 7 Z" />
+          <animateMotion dur={`${DUR}s`} begin={`${T0}s`} fill="freeze" rotate="auto" path={d([...ruta, ...marca.slice(1)])} />
+        </g>
+      </svg>
+      {
+        puntos.map((p, i) => (
+          <p class:list={["rotulo", p.lado]} style={`left:${pct(p.x, W)};top:${pct(p.y, H)};--d:${llegada[i].toFixed(3)}s`} aria-hidden="true">
+            <span class="antes">{t.puntos[i][0]}</span>
+            <span class="despues">{t.puntos[i][1]}</span>
+          </p>
+        ))
+      }
+      <p class="boca" style={`left:${pct(marca[4][0] - 236, W)};top:${pct(marca[0][1] + 44, H)}`} aria-hidden="true">
+        {t.boca[0]}<br />{t.boca[1]}
+      </p>
     </figure>
   </div>
 </section>
 
-<script>
-  import { pedirContacto } from "../config";
-  type Caso = { sel: string; fin: string; hoy: string; r: string; pantalla: string; filas: [string, string, string][]; aviso: string };
-  const hero = document.querySelector<HTMLElement>("[data-hero]");
-  if (hero) {
-    const d = JSON.parse(hero.dataset.hero!) as {
-      casos: Record<string, Caso>;
-      rubros: Record<string, string>;
-      paginas: Record<string, { href: string; t: string }>;
-      atencion: string[];
-      pedido: string;
-    };
-    const que = hero.querySelector<HTMLSelectElement>("[data-que]")!;
-    const rubro = hero.querySelector<HTMLSelectElement>("[data-rubro]")!;
-    const $ = <T extends HTMLElement>(s: string) => hero.querySelector<T>(s)!;
-    const screen = $("[data-screen]");
-    const filas = $("[data-filas]");
-
-    // Vuelve a disparar una animación CSS: se saca la clase, se fuerza el cálculo y se vuelve a poner.
-    const replay = (el: HTMLElement, cls: string) => {
-      el.classList.remove(cls);
-      void el.offsetWidth;
-      el.classList.add(cls);
-    };
-
-    const pintar = () => {
-      const c = d.casos[que.value];
-      $("[data-fin]").textContent = c.fin;
-      $("[data-hoy]").textContent = c.hoy;
-      $("[data-dice]").textContent = c.r;
-      replay($(".respuesta"), "nueva");
-      // La pantalla se rearma: título, filas (entran una por una) y aviso.
-      $("[data-titulo]").textContent = c.pantalla;
-      $("[data-aviso]").textContent = c.aviso;
-      screen.setAttribute("aria-label", `${screen.getAttribute("aria-label")!.split(":")[0]}: ${c.pantalla}`);
-      filas.replaceChildren(
-        ...c.filas.map(([a, b, chip], k) => {
-          const li = document.createElement("li");
-          li.style.setProperty("--r", String(k));
-          const sa = Object.assign(document.createElement("span"), { className: "a", textContent: a });
-          const sb = Object.assign(document.createElement("span"), { className: "b", textContent: b });
-          const sc = Object.assign(document.createElement("span"), {
-            className: d.atencion.includes(chip) ? "chip warn" : "chip",
-            textContent: chip,
-          });
-          li.append(sa, sb, sc);
-          return li;
-        }),
-      );
-      replay(screen, "nueva");
-      // Link a la página del rubro, si tiene.
-      const p = d.paginas[rubro.value];
-      const link = $<HTMLAnchorElement>("[data-pagina]");
-      link.hidden = !p;
-      if (p) {
-        link.href = p.href;
-        $("[data-pagina-t]").textContent = p.t;
-      }
-    };
-
-    [que, rubro].forEach((s) => {
-      const val = s.parentElement!.querySelector<HTMLElement>("[data-val]")!;
-      s.addEventListener("change", () => {
-        val.textContent = s.selectedOptions[0].text;
-        pintar();
-      });
-    });
-
-    // "Contanos el tuyo": el formulario recibe la frase como la armó el visitante.
-    $("[data-pedido]").addEventListener("click", (e) => {
-      e.preventDefault();
-      const c = d.casos[que.value];
-      pedirContacto(
-        d.pedido.replace("{q}", c.sel.toLowerCase()).replace("{r}", d.rubros[rubro.value]).replace("{f}", c.fin),
-      );
-    });
-  }
-</script>
-
 <style>
   .hero {
+    --grid: rgb(255 255 255 / 0.045);
+    --tenue: rgb(255 255 255 / 0.5);
     position: relative;
-    z-index: 1;
+    isolation: isolate;
     display: grid;
     align-items: center;
     min-height: calc(100svh - 72px);
-    background: var(--navy);
+    padding-block: clamp(40px, 6vh, 72px);
     color: var(--on-navy);
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 96px 96px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 96px 96px,
+      var(--navy);
+    overflow: hidden;
   }
-  .stage {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 48px clamp(40px, 6vw, 104px);
-    align-items: center;
-    padding-block: clamp(40px, 6vh, 88px);
-  }
-  .copy {
-    display: grid;
-    justify-items: start;
-  }
-
-  /* La frase: el resultado en grande. Lo elegible, en naranja subrayado; el final, en blanco. */
-  .frase {
-    font-size: clamp(2.5rem, 4.6vw, 4.5rem);
-    font-weight: 600;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-  }
-  .pick {
-    position: relative;
-    display: inline-block;
-    max-width: 100%;
-    vertical-align: top;
-    color: var(--signal);
-    cursor: pointer;
-    transition: color 200ms var(--ease-out);
-  }
-  .pick:hover {
-    color: var(--signal-hover);
-  }
-  .val {
-    text-decoration: underline;
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.12em;
-    text-decoration-skip-ink: none;
-  }
-  .coma {
-    color: var(--on-navy);
-  }
-  .pick select {
+  /* El marco graduado de una carta náutica: filete y escala en tramos alternados. */
+  .hero::before {
+    --esc: rgb(255 255 255 / 0.16);
+    content: "";
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    font-size: 16px; /* evita el zoom automático de iOS al tocar */
-  }
-  .pick:focus-within {
-    outline: 2px solid var(--signal);
-    outline-offset: 6px;
-    border-radius: 4px;
-  }
-  .fin {
-    display: block;
+    inset: 14px;
+    z-index: -1;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    outline: 1px solid rgb(255 255 255 / 0.08);
+    outline-offset: -7px;
+    background:
+      repeating-linear-gradient(90deg, var(--esc) 0 48px, transparent 48px 96px) top / 100% 6px no-repeat,
+      repeating-linear-gradient(90deg, var(--esc) 0 48px, transparent 48px 96px) bottom / 100% 6px no-repeat,
+      repeating-linear-gradient(180deg, var(--esc) 0 48px, transparent 48px 96px) left / 6px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--esc) 0 48px, transparent 48px 96px) right / 6px 100% no-repeat;
+    pointer-events: none;
   }
 
-  .respuesta {
+  .grid {
     display: grid;
-    gap: 10px;
-    max-width: 46ch;
-    margin-top: clamp(24px, 3.5vh, 40px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
   }
-  .hoy {
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .tono {
+    display: block;
     color: var(--paper-soft);
-    font-size: var(--fs-lg);
+    font-weight: 600;
   }
-  .dice {
-    font-size: var(--fs-xl);
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
+  .lead {
+    max-width: 34em;
+    margin: 28px 0 0;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--paper-soft);
     text-wrap: pretty;
-  }
-  .escrito {
-    max-width: 46ch;
-    margin-top: 14px;
-    color: var(--paper-soft);
-    font-size: var(--fs-md);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 26px;
+    margin-top: 32px;
   }
   .ghost {
     background: transparent;
@@ -443,210 +201,285 @@ const datos = {
       background: rgb(255 255 255 / 0.1);
     }
   }
-  .rubro-link {
-    margin-top: 10px;
-    padding-block: 10px;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--on-navy);
-    text-decoration-color: var(--signal);
-  }
-  .note {
-    margin-top: 10px;
+  .datos {
+    display: grid;
+    gap: 8px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
     font-size: var(--fs-sm);
     color: var(--paper-soft);
   }
-  .note a {
-    display: inline-block;
-    margin-block: -12px;
-    padding-block: 12px;
+  .datos li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  /* El cuadradito de la marca como viñeta. */
+  .datos li::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: var(--signal);
+  }
+
+  /* La carta. Los rótulos son HTML encima del SVG, en porcentajes del mismo plano. */
+  .carta {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 800 / 640;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .fondo path {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.1);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 7;
+  }
+  .fondo text {
+    fill: rgb(255 255 255 / 0.22);
+    font: italic 500 15px var(--body);
+  }
+  .g {
+    fill: none;
+    stroke: var(--on-navy);
+    stroke-width: 49.5;
+    stroke-linecap: square;
+  }
+  .ruta,
+  .traza {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+  .ruta {
+    stroke-dashoffset: 0;
+  }
+  .traza {
+    opacity: 0;
+  }
+  .wp {
+    fill: var(--on-navy);
+    stroke: var(--on-navy);
+    stroke-width: 2;
+  }
+  .cuadro {
+    fill: var(--signal);
+  }
+  .faro {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 3;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .proa {
+    fill: var(--signal);
+    opacity: 0;
+  }
+
+  .rotulo,
+  .boca {
+    position: absolute;
+    margin: 0;
+    font-size: clamp(0.75rem, 1.05vw, 0.9375rem);
+    line-height: 1.3;
+    white-space: nowrap;
+    /* Halo del color del mar, como en las cartas: el texto se lee aunque lo cruce la línea. */
+    text-shadow: 0 0 4px var(--navy), 0 0 8px var(--navy), 0 0 12px var(--navy);
+  }
+  .rotulo span {
+    display: block;
+  }
+  .antes {
+    color: var(--tenue);
+    text-decoration: line-through;
+    text-decoration-color: var(--tenue);
+    text-decoration-thickness: 1.5px;
+  }
+  .despues {
     font-weight: 700;
     color: var(--on-navy);
   }
-
-  /* ---------- El producto en vivo ---------- */
-  .screen {
-    --tinta: #12243a;
-    --raya: rgb(18 36 58 / 0.12);
-    margin: 0;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: #fff;
-    color: var(--tinta);
-    font-size: var(--fs-md);
-    box-shadow: 0 2px 4px rgb(8 18 30 / 0.24), 0 40px 80px rgb(8 18 30 / 0.45);
+  .rotulo.der {
+    translate: 1.6em -50%;
   }
-  .bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 22px;
-    border-bottom: 2px solid var(--tinta);
-    font: 600 var(--fs-xl) / 1.2 var(--display);
-    letter-spacing: -0.015em;
+  .rotulo.izq {
+    translate: calc(-100% - 1.2em) -50%;
+    text-align: right;
   }
-  .tag {
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: rgb(18 36 58 / 0.08);
-    font: 600 var(--fs-xs) / 1.5 var(--body);
-    letter-spacing: 0;
+  .rotulo.arriba {
+    translate: -30% calc(-100% - 1.1em);
   }
-  .screen ul {
-    margin: 0;
-    padding: 4px 22px;
-    list-style: none;
-  }
-  .screen :global(li) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 16px;
-    align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--raya);
-  }
-  .screen :global(li:last-child) {
-    border-bottom: 0;
-  }
-  .screen :global(.a) {
+  .boca {
+    font-size: clamp(0.8125rem, 1.2vw, 1.0625rem);
     font-weight: 600;
-  }
-  .screen :global(.b) {
-    color: rgb(18 36 58 / 0.62);
-    white-space: nowrap;
-  }
-  .screen :global(.chip) {
-    min-width: 104px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #e6f2ec;
-    color: #1e7a4f;
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    text-align: center;
-  }
-  .screen :global(.chip.warn) {
-    background: #fdece3;
-    color: #b4461a;
-  }
-  .notice {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 22px;
-    background: #f1f4f7;
-    color: rgb(18 36 58 / 0.82);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-  }
-  .dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    background: #1e7a4f;
+    color: var(--paper-soft);
   }
 
-  /* ---------- Movimiento ----------
-     Al cargar: la frase aparece y la pantalla se apoya, con sus filas entrando una por una.
-     Después, todo responde a lo que el visitante elige. */
-  :global(html.js:not(.reduce)) .frase {
-    animation: rise 800ms var(--ease-out) both;
-  }
-  :global(html.js:not(.reduce)) .screen {
-    animation: lay 1000ms var(--ease-out) 200ms both;
-  }
-  :global(html.js:not(.reduce)) .screen :global(li) {
-    animation: row 600ms var(--ease-out) both;
-    animation-delay: calc(450ms + var(--r) * 110ms);
-  }
-  :global(html.js:not(.reduce)) .screen:global(.nueva) :global(li) {
-    animation-delay: calc(60ms + var(--r) * 90ms);
-  }
-  :global(html.js:not(.reduce)) .screen:global(.nueva) .bar,
-  :global(html.js:not(.reduce)) .screen:global(.nueva) .notice {
-    animation: blink 500ms var(--ease-out) both;
-  }
-  :global(html.js:not(.reduce)) .respuesta:global(.nueva) > * {
-    animation: write 650ms var(--ease-out) both;
-  }
-  :global(html.js:not(.reduce)) .respuesta:global(.nueva) .dice {
-    animation-delay: 90ms;
-  }
-  :global(html.js:not(.reduce)) .dot {
-    animation: late 2.4s ease-in-out infinite;
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
+  /* La función: rumbo, puntos, G, marca y faro. Sin animación queda todo en su estado final. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ruta {
+      animation: trazar var(--tr) linear var(--t0) backwards;
+    }
+    .traza {
+      animation: trazar-g calc(var(--tm) + 0.7s) linear calc(var(--t0) + var(--tr)) both;
+    }
+    .proa {
+      animation: proa calc(var(--fin) - var(--t0)) linear var(--t0) both;
+    }
+    .wp {
+      animation: llegar 300ms var(--ease-out) var(--d) backwards;
+    }
+    .antes {
+      animation: tachar 400ms ease var(--d) backwards;
+    }
+    .despues {
+      animation: aparecer 500ms var(--ease-out) calc(var(--d) + 0.15s) backwards;
+    }
+    .g {
+      animation: engordar 800ms var(--ease-out) var(--fin) backwards;
+    }
+    .cuadro {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: posar 500ms var(--ease-out) calc(var(--fin) + 0.1s) backwards;
+    }
+    .boca {
+      animation: aparecer 600ms var(--ease-out) calc(var(--fin) + 0.5s) backwards;
+    }
+    .faro {
+      animation: faro 4s var(--ease-out) calc(var(--fin) + 1.2s) infinite;
     }
   }
-  @keyframes lay {
+  @keyframes trazar {
     from {
-      opacity: 0;
-      transform: translateY(28px) rotate(1deg);
+      stroke-dashoffset: 1;
     }
   }
-  @keyframes row {
-    from {
-      opacity: 0;
-      transform: translateX(-12px);
-    }
-  }
-  @keyframes blink {
-    from {
-      opacity: 0.35;
-    }
-  }
-  @keyframes write {
-    from {
-      clip-path: inset(0 100% 0 0);
-      opacity: 0.4;
-    }
-    to {
-      clip-path: inset(0 0 0 0);
+  /* La traza fina de la G se dibuja y se apaga mientras la marca engorda debajo. */
+  @keyframes trazar-g {
+    0% {
+      stroke-dashoffset: 1;
       opacity: 1;
     }
+    80% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
   }
-  @keyframes late {
-    50% {
-      opacity: 0.3;
+  @keyframes proa {
+    0%,
+    96% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes llegar {
+    from {
+      fill: transparent;
+      stroke: rgb(255 255 255 / 0.5);
+    }
+  }
+  @keyframes tachar {
+    from {
+      color: var(--on-navy);
+      text-decoration-color: transparent;
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes engordar {
+    from {
+      stroke-width: 0;
+    }
+  }
+  @keyframes posar {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes faro {
+    0% {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(2.2);
     }
   }
 
-  /* Pantallas de poco alto: un poco más compacto para que todo entre. */
-  @media (min-width: 1001px) and (max-height: 800px) {
-    .frase {
-      font-size: clamp(2.25rem, 3.8vw, 3.6rem);
+  /* Pantallas bajas: que el texto entre entero. */
+  @media (max-height: 760px) and (min-width: 1001px) {
+    h1 {
+      font-size: clamp(2.4rem, 3.9vw, 3.8rem);
     }
-    .note {
-      display: none;
+    .lead {
+      margin-top: 20px;
+    }
+    .actions,
+    .datos {
+      margin-top: 24px;
     }
   }
+
   @media (max-width: 1000px) {
-    .stage {
-      grid-template-columns: minmax(0, 1fr);
+    .hero {
+      min-height: 0;
     }
-    .screen {
-      max-width: 560px;
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+    .carta {
+      width: min(100%, 640px);
+      justify-self: center;
     }
   }
   @media (max-width: 640px) {
-    .frase {
-      font-size: clamp(2.1rem, 9.4vw, 2.8rem);
+    .hero::before {
+      inset: 8px;
     }
-    .actions {
-      display: grid;
-      width: 100%;
+    .carta {
+      width: auto;
+      justify-self: stretch;
+      margin-inline: calc(-1 * var(--gutter) + 8px);
     }
-    .screen {
-      font-size: var(--fs-sm);
+    .rotulo {
+      font-size: 0.6875rem;
     }
-    .screen :global(.b) {
+    .rotulo.m-izq {
+      translate: calc(-100% - 1.2em) -50%;
+      text-align: right;
+    }
+    .rotulo.m-abajo {
+      translate: 0.9em 1.2em;
+      text-align: left;
+    }
+    .boca {
       display: none;
-    }
-    .screen :global(.chip) {
-      min-width: 0;
     }
   }
 </style>
