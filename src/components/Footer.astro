@@ -4,6 +4,14 @@
 import Logo from "./Logo.astro";
 import { CONTACT_EMAIL, SOCIAL, whatsappUrl } from "../config";
 import { SERVICIOS } from "../servicios";
+import { RUBROS } from "../rubros";
+// Guías y documentos para leer antes de escribirnos.
+const GUIAS = [
+  { href: "/a-medida-o-enlatado", label: "¿A medida o enlatado?" },
+  { href: "/conciliar-cobros-mercado-pago", label: "Conciliar Mercado Pago" },
+  { href: "/pyme-lista-para-ia", label: "¿Tu pyme está lista para la IA?" },
+  { href: "/modelos", label: "Modelos de requerimientos y contrato" },
+];
 const year = new Date().getFullYear();
 const wa = whatsappUrl();
 const secciones = [
@@ -31,7 +39,14 @@ const secciones = [
       <p class="label">Servicios</p>
       <ul>
         {SERVICIOS.map((s) => <li><a href={`/servicios/${s.slug}`}>{s.tipo}</a></li>)}
-        <li><a href="/a-medida-o-enlatado">¿A medida o enlatado?</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Rubros y guías" class="col">
+      <p class="label">Rubros y guías</p>
+      <ul>
+        {RUBROS.map((r) => <li><a href={`/${r.slug}`}>{r.corto}</a></li>)}
+        {GUIAS.map((g) => <li><a href={g.href}>{g.label}</a></li>)}
       </ul>
     </nav>
 
@@ -42,22 +57,12 @@ const secciones = [
       </ul>
     </nav>
 
-    {
-      SOCIAL.length > 0 && (
-        <div class="col">
-          <p class="label">Redes</p>
-          <ul>
-            {SOCIAL.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}
-          </ul>
-        </div>
-      )
-    }
-
     <div class="col">
       <p class="label">Contacto</p>
       <ul>
         <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
         {wa && <li><a href={wa} target="_blank" rel="noopener">WhatsApp</a></li>}
+        {SOCIAL.map((r) => <li><a href={r.href} target="_blank" rel="noopener">{r.label}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}
         <li class="place">Córdoba, Argentina</li>
       </ul>
     </div>
@@ -65,7 +70,7 @@ const secciones = [
 
   <div class="wrap bottom">
     <p>© {year} Gavia. Hecho en Córdoba.</p>
-    <a href="#top" class="up">
+    <a href="#" class="up">
       <svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 38V4M4 12l8-8 8 8" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg>
       Volver al inicio
     </a>
@@ -85,7 +90,7 @@ const secciones = [
   .grid {
     display: grid;
     /* La última columna toma el ancho del mail, que no se puede cortar. */
-    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr) auto;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) auto;
     gap: 40px;
     padding-block: clamp(56px, 7vw, 96px) 48px;
   }

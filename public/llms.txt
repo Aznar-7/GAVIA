@@ -1,6 +1,6 @@
 # Gavia
 
-> Estudio de software de Córdoba, Argentina. Diseñamos, construimos y mantenemos software y tecnología a medida para pymes de todo el país: sistemas de gestión, sitios y apps, automatización e integraciones, y dispositivos conectados (IoT).
+> Estudio de software de Córdoba, Argentina. Diseñamos, construimos y mantenemos software y tecnología a medida para pymes de todo el país: sistemas de gestión, sitios y apps, automatización e integraciones (incluida la conciliación de cobros de Mercado Pago con las ventas), y dispositivos conectados (IoT).
 
 - Precio cerrado por etapa: se paga etapa por etapa y se puede frenar después de cualquiera.
 - El código es del cliente, con cada etapa pagada.
@@ -12,13 +12,22 @@
 
 - [Sistemas de gestión a medida](https://www.gaviasoftware.com/servicios/sistemas-de-gestion-a-medida): stock, pedidos, turnos, clientes y reportes en un solo lugar.
 - [Sitios, apps web y móviles](https://www.gaviasoftware.com/servicios/desarrollo-web-y-apps): catálogos, portales de clientes y reservas online.
-- [Automatización e integraciones](https://www.gaviasoftware.com/servicios/automatizacion-e-integraciones): conectar programas y automatizar tareas repetidas.
+- [Automatización e integraciones](https://www.gaviasoftware.com/servicios/automatizacion-e-integraciones): conectar programas, conciliar cobros y automatizar tareas repetidas.
 - [IoT y dispositivos conectados](https://www.gaviasoftware.com/servicios/iot-dispositivos-conectados): sensores y paneles para plantas, depósitos y locales.
 - [Mantenimiento de software](https://www.gaviasoftware.com/servicios/mantenimiento-de-software): soporte, mejoras y copias de seguridad con abono mensual opcional.
 
-## Guías
+## Por rubro
+
+- [Inmobiliarias](https://www.gaviasoftware.com/software-para-inmobiliarias): sitio con buscador y panel para publicar propiedades.
+- [Consultorios](https://www.gaviasoftware.com/software-para-consultorios): turnos online, recordatorios y fichas de pacientes.
+- [Distribuidoras y comercios](https://www.gaviasoftware.com/software-para-distribuidoras): pedidos, stock, cobros y repartos.
+
+## Guías y documentos
 
 - [¿Software a medida o un programa que ya existe?](https://www.gaviasoftware.com/a-medida-o-enlatado): cómo decidir, con un diagnóstico de cuatro preguntas.
+- [Cómo conciliar los cobros de Mercado Pago con tus ventas](https://www.gaviasoftware.com/conciliar-cobros-mercado-pago)
+- [¿Tu pyme está lista para usar inteligencia artificial?](https://www.gaviasoftware.com/pyme-lista-para-ia)
+- [Modelos de requerimientos, propuesta y contrato](https://www.gaviasoftware.com/modelos)
 
 ## Contacto
 
