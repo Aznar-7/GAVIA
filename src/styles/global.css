@@ -358,7 +358,17 @@ textarea.input {
 /* ---------- Movimiento ----------
    El contenido está visible desde el primer momento: no hay apariciones genéricas al hacer scroll.
    Base.astro marca con .in lo que tiene data-reveal al entrar en pantalla, y eso solo lo usan los
-   gestos que significan algo: el filete de cada servicio y la línea de rumbo que se trazan. */
+   gestos que significan algo: el filete de cada servicio y la línea de rumbo que se trazan, y los
+   títulos de sección, que suben desde atrás de una máscara como si se escribieran. */
+html.js:not(.reduce) h2[data-reveal] {
+  clip-path: inset(0 0 100% 0);
+  translate: 0 0.4em;
+  transition: clip-path 900ms var(--ease-out), translate 900ms var(--ease-out);
+}
+html.js:not(.reduce) h2[data-reveal].in {
+  clip-path: inset(0 0 -0.2em 0);
+  translate: 0 0;
+}
 
 /* Respuesta al toque: lo que se puede tocar se hunde apenas. */
 .btn:active,

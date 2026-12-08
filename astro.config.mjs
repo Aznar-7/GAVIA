@@ -9,5 +9,12 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // El CSS es chico (unos 12 KB comprimidos): dentro del HTML evita pedidos que frenan el primer pintado.
   build: { inlineStylesheets: "always" },
-  integrations: [sitemap({ filter: (page) => !internal.some((p) => page.includes(p)) })],
+  // Español en la raíz y la versión en inglés en /en/. Los componentes leen Astro.currentLocale.
+  i18n: { defaultLocale: "es", locales: ["es", "en"], routing: { prefixDefaultLocale: false } },
+  integrations: [
+    sitemap({
+      filter: (page) => !internal.some((p) => page.includes(p)),
+      i18n: { defaultLocale: "es", locales: { es: "es-AR", en: "en" } },
+    }),
+  ],
 });

@@ -37,6 +37,10 @@ const links = [
   const menu = nav.querySelector<HTMLButtonElement>(".menu")!;
   const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-spy]")];
 
+  // Mientras se ve la entrada, el botón de la barra se esconde: el hero ya tiene su "Contanos tu proyecto".
+  const hero = document.getElementById("top");
+  if (hero) new IntersectionObserver(([e]) => nav.classList.toggle("on-hero", e.isIntersecting), { rootMargin: "-72px 0px 0px 0px", threshold: 0.35 }).observe(hero);
+
   const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -144,6 +148,14 @@ const links = [
     .cta:hover {
       background: var(--paper-soft);
     }
+  }
+  .cta {
+    transition: opacity 260ms var(--ease-out), visibility 0s;
+  }
+  .on-hero .cta {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 260ms var(--ease-out), visibility 0s 260ms;
   }
   .theme {
     display: grid;

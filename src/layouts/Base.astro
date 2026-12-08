@@ -79,6 +79,8 @@ const org = {
       // (el que eligió o, si no eligió, el de su sistema). Así no hay destello al cargar.
       const html = document.documentElement;
       html.classList.add("js");
+      // Respaldo: si el script de la página no llega a correr, lo que espera aparecer se muestra igual.
+      setTimeout(() => html.dataset.reveal || document.querySelectorAll("[data-reveal]").forEach((e) => e.classList.add("in")), 4000);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.add("reduce");
       let tema = null;
       try {
@@ -117,6 +119,7 @@ const org = {
 
       // Apariciones al entrar en pantalla.
       const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      document.documentElement.dataset.reveal = "on"; // avisa al respaldo del <head> que esto corrió
       if (reduce || !("IntersectionObserver" in window)) {
         items.forEach((el) => el.classList.add("in"));
       } else {

@@ -1,86 +1,218 @@
 ---
-// Primera pantalla, en el azul de la marca. A la izquierda, qué somos y qué hacemos en una frase.
-// A la derecha, lo que nos diferencia hecho objeto: la propuesta escrita que te llevás antes de
-// que construyamos nada. Se firma sola al cargar. Es un ejemplo y dice que lo es.
+// La entrada: ocupa la primera pantalla entera, en el azul de la marca.
+// Izquierda: la tesis (antes de construir, te lo damos por escrito) y las acciones.
+// Derecha: los tres papeles que te llevás, apilados. Al cargar se reparten uno por uno y Gavia
+// firma la propuesta; tocando un papel (o su pestaña) pasa adelante.
+// Abajo, de borde a borde: la línea de rumbo con los cinco pasos, que se traza al cargar.
+// Todo es un ejemplo y lo dice. Sin JS o con "reducir movimiento": la pila quieta, propuesta adelante.
 import { whatsappUrl } from "../config";
+
+const en = Astro.currentLocale === "en";
 const wa = whatsappUrl();
-const etapas = [
-  ["Pedidos y clientes", "3 semanas"],
-  ["Stock y alertas", "3 semanas"],
-  ["Reportes", "2 semanas"],
-];
-// Lo que un cliente real preguntó antes de contratar: usuarios, datos y capacitación.
-const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, migradas", "Capacitación para tu equipo"];
+const t = en
+  ? {
+      l1: "Before we build,",
+      l2: "we put it in writing.",
+      tone: "Custom software for whatever is slowing your business down.",
+      lead: "What you'll get, how long it takes and what it costs, before we write a single line of code. From replacing a spreadsheet to automating a process or connecting your machines.",
+      cta: "Tell us about your project",
+      ghost: "See what we do",
+      proof: "We're currently building the system for Propier, a real estate agency in Córdoba, Argentina.",
+      proofLink: "See our work",
+      free: "The first call is free.",
+      wa: "Message us on WhatsApp",
+      ejemplo: "Example",
+      docs: ["Requirements", "Proposal", "Contract"],
+      aria: "Examples of the documents you get in writing before we start",
+      req: [
+        ["Does", "Take customer orders from a phone"],
+        ["Does", "Show the status of every order"],
+        ["Does", "Warn when a product runs low"],
+        ["Must", "Work with a weak signal"],
+      ],
+      aprobado: "Approved by the client",
+      etapa: "Stage",
+      plazo: "Timeline",
+      precio: "Price",
+      etapas: [
+        ["Orders and customers", "3 weeks"],
+        ["Stock and alerts", "3 weeks"],
+        ["Reports", "2 weeks"],
+      ],
+      cerrado: "Fixed",
+      incT: "Included in the price",
+      inc: ["No per-user fees", "Your spreadsheets, migrated", "Training for your team"],
+      pagos: ["You pay stage by stage and can stop anytime.", "Each paid stage, the code is yours."],
+      clausulas: ["Fixed price per stage", "The code is yours", "Changes are quoted first", "Stop after any stage"],
+      vos: "You",
+      rumbo: ["Discovery", "Proposal", "Development", "Launch", "Maintenance"],
+      rumboLink: "How we work",
+    }
+  : {
+      l1: "Antes de construir,",
+      l2: "te lo damos por escrito.",
+      tone: "Software a medida para lo que hoy traba tu empresa.",
+      lead: "Qué vas a recibir, en cuánto tiempo y cuánto cuesta, antes de escribir una línea de código. Desde reemplazar un Excel hasta automatizar un proceso o conectar tus máquinas, para pymes de Córdoba y de todo el país.",
+      cta: "Contanos tu proyecto",
+      ghost: "Ver qué hacemos",
+      proof: "Hoy estamos construyendo el sistema de Propier, una inmobiliaria de Córdoba.",
+      proofLink: "Ver lo que construimos",
+      free: "La primera charla es gratis.",
+      wa: "Escribinos por WhatsApp",
+      ejemplo: "Ejemplo",
+      docs: ["Requerimientos", "Propuesta", "Contrato"],
+      aria: "Ejemplos de los papeles que te damos por escrito antes de empezar",
+      req: [
+        ["Hace", "Cargar pedidos de clientes desde el celular"],
+        ["Hace", "Mostrar en qué estado está cada pedido"],
+        ["Hace", "Avisar cuando falta stock de un producto"],
+        ["Tiene que", "Funcionar con mala señal"],
+      ],
+      aprobado: "Aprobado por el cliente",
+      etapa: "Etapa",
+      plazo: "Plazo",
+      precio: "Precio",
+      etapas: [
+        ["Pedidos y clientes", "3 semanas"],
+        ["Stock y alertas", "3 semanas"],
+        ["Reportes", "2 semanas"],
+      ],
+      cerrado: "Cerrado",
+      incT: "Incluido en el precio",
+      inc: ["Usuarios sin costo por persona", "Tus planillas de Excel, migradas", "Capacitación para tu equipo"],
+      pagos: ["Pagás etapa por etapa y podés frenar cuando quieras.", "Con cada etapa pagada, el código es tuyo."],
+      clausulas: ["Precio cerrado por etapa", "El código es tuyo", "Los cambios se cotizan antes", "Podés frenar después de cualquier etapa"],
+      vos: "Vos",
+      rumbo: ["Relevamiento", "Propuesta", "Desarrollo", "Puesta en marcha", "Mantenimiento"],
+      rumboLink: "Cómo trabajamos",
+    };
+const check = "M2 7l4 4 8-9";
+// Lugar de cada papel en la pila (0 = adelante): la propuesta arranca adelante.
+const pos = [1, 0, 2];
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="wrap inner">
+  <div class="wrap stage">
     <div class="copy">
       <h1 id="hero-title">
-        <span class="l"><span>Antes de construir,</span></span>
-        <span class="l"><span>te lo damos por escrito.</span></span>
-        <span class="tone">Software a medida para lo que hoy traba tu empresa.</span>
+        <span class="l" style="--i:0"><span>{t.l1}</span></span>
+        <span class="l" style="--i:1"><span>{t.l2}</span></span>
+        <span class="tone">{t.tone}</span>
       </h1>
-      <p class="lead">
-        Qué vas a recibir, en cuánto tiempo y cuánto cuesta, antes de escribir una línea de código. Desde reemplazar un
-        Excel hasta automatizar un proceso o conectar tus máquinas, para pymes de Córdoba y de todo el país.
-      </p>
+      <p class="lead">{t.lead}</p>
       <div class="actions">
-        <a class="btn" href="#contacto">Contanos tu proyecto</a>
-        <a class="btn ghost" href="#servicios">Ver qué hacemos</a>
+        <a class="btn" href="#contacto">{t.cta}</a>
+        <a class="btn ghost" href="#servicios">{t.ghost}</a>
       </div>
       <p class="note">
-        Hoy estamos construyendo el sistema de Propier, una inmobiliaria de Córdoba. <a href="#casos">Ver lo que construimos</a>
-        <br />La primera charla es gratis.
-        {wa && <a href={wa} target="_blank" rel="noopener">Escribinos por WhatsApp</a>}
+        {t.proof} <a href="#casos">{t.proofLink}</a>
+        <br />{t.free}
+        {wa && <a href={wa} target="_blank" rel="noopener">{t.wa}</a>}
       </p>
     </div>
 
-    <figure class="sheet" aria-label="Ejemplo de la propuesta que te damos por escrito antes de empezar">
-      <div class="head">
-        <p class="title">Propuesta</p>
-        <span class="tag">Ejemplo</span>
+    <figure class="papers" aria-label={t.aria} data-papers>
+      <div class="pile">
+        <article class="sheet" data-sheet data-pos={pos[0]} style="--n:0" aria-label={t.docs[0]}>
+          <div class="head"><p class="title">{t.docs[0]}</p><span class="tag">{t.ejemplo}</span></div>
+          <ul class="rows">
+            {t.req.map(([k, v]) => <li><b>{k}</b> {v}</li>)}
+          </ul>
+          <p class="ok">
+            <svg viewBox="0 0 16 14" width="16" height="14" aria-hidden="true"><path d={check} /></svg>
+            {t.aprobado}
+          </p>
+        </article>
+
+        <article class="sheet" data-sheet data-pos={pos[1]} style="--n:2" aria-label={t.docs[1]}>
+          <div class="head"><p class="title">{t.docs[1]}</p><span class="tag">{t.ejemplo}</span></div>
+          <table>
+            <thead>
+              <tr><th>{t.etapa}</th><th>{t.plazo}</th><th>{t.precio}</th></tr>
+            </thead>
+            <tbody>
+              {t.etapas.map(([e, p]) => <tr><td>{e}</td><td>{p}</td><td>{t.cerrado}</td></tr>)}
+            </tbody>
+          </table>
+          <p class="inc-t">{t.incT}</p>
+          <ul class="inc">
+            {t.inc.map((x) => <li>{x}</li>)}
+          </ul>
+          <ul class="small">
+            {t.pagos.map((x) => <li>{x}</li>)}
+          </ul>
+          <div class="sign">
+            <div>
+              <svg viewBox="0 0 120 44" aria-hidden="true"><path pathLength="1" d="M4 32C14 14 22 6 26 8c5 3-8 26-4 27 5 1 12-18 17-17 4 1-3 14 1 15 5 1 9-9 14-8 5 1 3 7 8 6 9-1 26-8 50-12" /></svg>
+              <p>Gavia</p>
+            </div>
+            <div><p>{t.vos}</p></div>
+          </div>
+        </article>
+
+        <article class="sheet" data-sheet data-pos={pos[2]} style="--n:1" aria-label={t.docs[2]}>
+          <div class="head"><p class="title">{t.docs[2]}</p><span class="tag">{t.ejemplo}</span></div>
+          <ol class="clauses">
+            {t.clausulas.map((c) => <li>{c}</li>)}
+          </ol>
+          <div class="sign">
+            <div><p>Gavia</p></div>
+            <div><p>{t.vos}</p></div>
+          </div>
+        </article>
       </div>
-      <table>
-        <thead>
-          <tr><th>Etapa</th><th>Plazo</th><th>Precio</th></tr>
-        </thead>
-        <tbody>
-          {etapas.map(([e, p]) => <tr><td>{e}</td><td>{p}</td><td>Cerrado</td></tr>)}
-        </tbody>
-      </table>
-      <p class="inc-t">Incluido en el precio</p>
-      <ul class="inc">
-        {incluido.map((t) => <li>{t}</li>)}
-      </ul>
-      <ul>
-        <li>Pagás etapa por etapa y podés frenar cuando quieras.</li>
-        <li>Con cada etapa pagada, el código es tuyo.</li>
-      </ul>
-      <div class="sign">
-        <div>
-          <svg viewBox="0 0 120 44" aria-hidden="true"><path pathLength="1" d="M4 32C14 14 22 6 26 8c5 3-8 26-4 27 5 1 12-18 17-17 4 1-3 14 1 15 5 1 9-9 14-8 5 1 3 7 8 6 9-1 26-8 50-12" /></svg>
-          <p>Gavia</p>
-        </div>
-        <div><p>Vos</p></div>
+
+      <div class="tabs" role="group" aria-label={t.aria} data-js>
+        {t.docs.map((d, i) => <button type="button" class="tab tap" data-tab={i} aria-pressed={pos[i] === 0 ? "true" : "false"}>{d}</button>)}
       </div>
     </figure>
   </div>
+
+  <nav class="wrap rumbo" aria-label={t.rumboLink}>
+    <ol>
+      {t.rumbo.map((r, i) => <li style={`--i:${i}`}><span class="n" aria-hidden="true">{i + 1}</span>{r}</li>)}
+    </ol>
+    <a href="#como-trabajamos">{t.rumboLink}</a>
+  </nav>
 </section>
 
+<script>
+  // Pasar un papel adelante: el elegido va al lugar 0 y los demás se corren un lugar, sin cambiar su orden.
+  const root = document.querySelector<HTMLElement>("[data-papers]");
+  if (root) {
+    const sheets = [...root.querySelectorAll<HTMLElement>("[data-sheet]")];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+    const front = (i: number) => {
+      const resto = sheets
+        .map((_, k) => k)
+        .filter((k) => k !== i)
+        .sort((a, b) => Number(sheets[a].dataset.pos) - Number(sheets[b].dataset.pos));
+      [i, ...resto].forEach((k, lugar) => (sheets[k].dataset.pos = String(lugar)));
+      tabs.forEach((tab, k) => tab.setAttribute("aria-pressed", String(k === i)));
+    };
+    sheets.forEach((s, i) => s.addEventListener("click", () => s.dataset.pos !== "0" && front(i)));
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => front(i)));
+  }
+</script>
+
 <style>
+  /* La entrada ocupa la pantalla entera debajo de la barra (72px). */
   .hero {
     position: relative;
     z-index: 1;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: calc(100svh - 72px);
+    overflow-x: clip;
     background: var(--navy);
     color: var(--on-navy);
-    padding-block: clamp(40px, 6vw, 88px) clamp(48px, 6vw, 80px);
   }
-  .inner {
+  .stage {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 40px clamp(40px, 6vw, 104px);
     align-items: center;
+    padding-block: clamp(32px, 5vh, 64px);
   }
   .copy {
     display: grid;
@@ -146,19 +278,55 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     color: var(--on-navy);
   }
 
-  /* La hoja: papel en los dos temas. Baja sobre la sección siguiente, como un documento apoyado. */
+  /* ---------- Los papeles ---------- */
+  .papers {
+    display: grid;
+    gap: 28px;
+    justify-items: center;
+    margin: 0;
+  }
+  /* Los tres en la misma celda: la pila. Cada lugar tiene su corrimiento y su giro. */
+  .pile {
+    display: grid;
+    width: min(100%, 470px);
+  }
   .sheet {
-    --tinta: var(--navy);
+    --tinta: #12243a;
     --raya: rgb(18 36 58 / 0.14);
-    position: relative;
-    align-self: end;
-    margin: 0 0 calc(clamp(48px, 6vw, 80px) * -1 - 64px);
-    padding: clamp(24px, 2.6vw, 36px);
+    grid-area: 1 / 1;
+    padding: clamp(22px, 2.4vw, 32px);
     border-radius: var(--radius-sm);
-    background: var(--on-navy);
+    background: #fff;
     color: var(--tinta);
     font-size: var(--fs-sm);
-    box-shadow: 0 2px 4px rgb(8 18 30 / 0.2), 0 32px 64px rgb(8 18 30 / 0.34);
+    box-shadow: 0 2px 4px rgb(8 18 30 / 0.2), 0 24px 48px rgb(8 18 30 / 0.3);
+    transform-origin: 50% 80%;
+    transition: transform 620ms var(--ease-out), box-shadow 620ms var(--ease-out), filter 620ms var(--ease-out);
+  }
+  .sheet ::selection {
+    background: var(--tinta);
+    color: #fff;
+  }
+  .sheet[data-pos="0"] {
+    z-index: 3;
+    box-shadow: 0 2px 4px rgb(8 18 30 / 0.2), 0 36px 72px rgb(8 18 30 / 0.4);
+  }
+  .sheet[data-pos="1"] {
+    z-index: 2;
+    transform: translate(-9%, -5%) rotate(-5deg) scale(0.95);
+    filter: brightness(0.93);
+    cursor: pointer;
+  }
+  .sheet[data-pos="2"] {
+    z-index: 1;
+    transform: translate(9%, -8%) rotate(4deg) scale(0.92);
+    filter: brightness(0.86);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sheet:not([data-pos="0"]):hover {
+      filter: brightness(1);
+    }
   }
   .head {
     display: flex;
@@ -191,9 +359,8 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     text-align: left;
   }
   td {
-    padding: 11px 8px 11px 0;
+    padding: 10px 8px 10px 0;
     border-bottom: 1px solid var(--raya);
-    font-variant-numeric: tabular-nums;
   }
   td:not(:first-child) {
     white-space: nowrap;
@@ -201,7 +368,8 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
   td:first-child {
     font-weight: 600;
   }
-  ul {
+  ul,
+  ol {
     display: grid;
     gap: 4px;
     margin: 16px 0 0;
@@ -209,7 +377,7 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     list-style: none;
   }
   .inc-t {
-    margin-top: 16px;
+    margin-top: 14px;
     color: rgb(18 36 58 / 0.68);
     font-weight: 600;
   }
@@ -233,6 +401,47 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     height: 7px;
     background: var(--tinta);
     translate: 0 -1px;
+  }
+  .small {
+    margin-top: 12px;
+  }
+  .rows li {
+    display: grid;
+    grid-template-columns: 6.5em minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--raya);
+  }
+  .rows b {
+    color: rgb(18 36 58 / 0.68);
+  }
+  .ok {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    color: #1e7a4f;
+    font-weight: 600;
+  }
+  .ok svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .clauses {
+    counter-reset: c;
+  }
+  .clauses li {
+    counter-increment: c;
+    display: flex;
+    gap: 12px;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--raya);
+    font-weight: 600;
+  }
+  .clauses li::before {
+    content: counter(c) ".";
+    color: rgb(18 36 58 / 0.55);
   }
   .sign {
     display: grid;
@@ -261,10 +470,122 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
     border-top: 1px solid var(--tinta);
     font-weight: 600;
   }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .tab {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--paper-soft);
+    font: 600 var(--fs-sm) / 1 var(--body);
+    cursor: pointer;
+    transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+  }
+  .tab:hover {
+    color: var(--on-navy);
+  }
+  .tab[aria-pressed="true"] {
+    background: var(--on-navy);
+    color: var(--on-signal);
+  }
 
-  /* Un solo gesto al cargar: Gavia firma la propuesta. Todo lo demás está quieto y visible. */
+  /* ---------- La línea de rumbo, al pie de la entrada ---------- */
+  .rumbo {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding-block: 24px clamp(28px, 4vh, 44px);
+  }
+  .rumbo ol {
+    position: relative;
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rumbo ol::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    height: 2px;
+    background: var(--signal);
+    transform-origin: left;
+  }
+  .rumbo li {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--paper-soft);
+  }
+  .rumbo li:last-child {
+    justify-items: end;
+  }
+  .rumbo .n {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--signal);
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--on-navy);
+    font-size: var(--fs-xs);
+  }
+  .rumbo a {
+    flex: none;
+    padding-block: 12px;
+    font-weight: 700;
+    font-size: var(--fs-sm);
+    color: var(--on-navy);
+    text-decoration-color: var(--signal);
+  }
+
+  /* ---------- La entrada en movimiento ----------
+     1. El título sube línea por línea.  2. Los papeles se reparten, de atrás hacia adelante.
+     3. Gavia firma la propuesta.  4. La línea de rumbo se traza y aparecen los pasos. */
+  :global(html.js:not(.reduce)) h1 .l > span {
+    animation: line-up 900ms var(--ease-out) both;
+    animation-delay: calc(60ms + var(--i) * 100ms);
+  }
+  :global(html.js:not(.reduce)) .sheet {
+    animation: deal 900ms var(--ease-out) both;
+    animation-delay: calc(250ms + var(--n) * 160ms);
+  }
   :global(html.js:not(.reduce)) .sign path {
-    animation: sign 1100ms cubic-bezier(0.65, 0, 0.35, 1) 500ms both;
+    animation: sign 1000ms cubic-bezier(0.65, 0, 0.35, 1) 1000ms both;
+  }
+  :global(html.js:not(.reduce)) .rumbo ol::before {
+    animation: trace 1400ms var(--ease-out) 700ms both;
+  }
+  :global(html.js:not(.reduce)) .rumbo li {
+    animation: step 500ms var(--ease-out) both;
+    animation-delay: calc(800ms + var(--i) * 220ms);
+  }
+  @keyframes line-up {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  /* Solo "translate": así no pisa el giro de cada lugar, que vive en "transform". */
+  @keyframes deal {
+    from {
+      opacity: 0;
+      translate: 0 80px;
+    }
   }
   @keyframes sign {
     from {
@@ -274,35 +595,88 @@ const incluido = ["Usuarios sin costo por persona", "Tus planillas de Excel, mig
       stroke-dashoffset: 0;
     }
   }
-
-  /* Laptops bajas: los botones tienen que quedar en la primera pantalla. */
-  @media (min-width: 1001px) and (max-height: 760px) {
-    .hero {
-      padding-top: 32px;
+  @keyframes trace {
+    from {
+      transform: scaleX(0);
     }
+  }
+  @keyframes step {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  /* Pantallas de poco alto: todo tiene que entrar en la primera pantalla. Se achica el título y
+     los papeles, y la propuesta resigna las dos líneas de pago (el contrato ya las dice). */
+  @media (min-width: 1001px) and (max-height: 960px) {
     h1 {
-      font-size: clamp(2.5rem, 4.2vw, 3.8rem);
+      font-size: clamp(2.5rem, 4.4vw, 4rem);
     }
     .copy {
       gap: 16px;
     }
+    .pile {
+      width: min(100%, 420px);
+    }
+    .sheet {
+      padding: 20px 24px;
+    }
+    .small {
+      display: none;
+    }
+    .stage {
+      padding-block: 24px;
+    }
+  }
+  /* Muy bajas: la línea de rumbo se va (la sección Cómo trabajamos la tiene completa). */
+  @media (min-width: 1001px) and (max-height: 760px) {
+    h1 {
+      font-size: clamp(2.25rem, 3.8vw, 3.4rem);
+    }
+    .tone {
+      margin-top: 0.3em;
+    }
+    .lead {
+      font-size: var(--fs-md);
+    }
+    .rumbo {
+      display: none;
+    }
+    .papers {
+      gap: 18px;
+    }
   }
   @media (max-width: 1000px) {
-    .inner {
+    .hero {
+      min-height: 0;
+    }
+    .stage {
       grid-template-columns: minmax(0, 1fr);
+      padding-block: 40px 56px;
     }
     h1 {
       font-size: clamp(2.5rem, 7vw, 4rem);
     }
-    .sheet {
-      max-width: 560px;
-      margin-bottom: 0;
+    /* Margen para que los papeles de atrás, girados, no se salgan de la pantalla. */
+    .pile {
+      width: min(100% - 48px, 470px);
+    }
+    .rumbo {
+      display: none;
     }
   }
   @media (max-width: 640px) {
     .actions {
       display: grid;
       width: 100%;
+    }
+    .tabs {
+      align-self: stretch;
+    }
+    .tab {
+      flex: 1;
+      padding: 0 8px;
     }
   }
 </style>
