@@ -153,7 +153,7 @@ El texto vive en el contenedor (hasta 1600px); las imágenes del hero y las secc
 - **Portada:** texto a la izquierda y la hoja de la propuesta a la derecha. Bajo 1000px se apila.
 - **Qué hacemos:** cinco servicios en fila con un filete de 2px arriba de cada uno que se dibuja al aparecer; 3 y 2 columnas en pantallas menores, 1 en celular. No son tarjetas.
 - **Cómo trabajamos:** en pantallas grandes queda fija, con las etapas a la izquierda y los documentos apilados a la derecha. En el celular es una lista con la línea de rumbo y cada documento plegado.
-- **Páginas internas** (`/servicios/[slug]`, `/a-medida-o-enlatado`): cabecera azul corta (`Cabecera.astro`) con miga, título en dos tonos y acciones; después secciones alternas y el mismo Contacto. En servicios, los cinco pasos van sobre una línea de rumbo chica que se traza al aparecer. Entre páginas, transición nativa del navegador (`@view-transition`).
+- **Páginas internas**: servicios (`/servicios/[slug]`) y rubros (`/software-para-...`) comparten `Landing.astro`; las guías usan el layout `Guia.astro` (columna de lectura de 68ch, cada dato con su fuente en chico); `/modelos` muestra requerimientos, propuesta y contrato como hojas de papel que se guardan en PDF con la impresión del navegador. Todas: cabecera azul corta (`Cabecera.astro`) con miga, título en dos tonos y acciones; después secciones alternas y el mismo Contacto. En servicios, los cinco pasos van sobre una línea de rumbo chica que se traza al aparecer. Entre páginas, transición nativa del navegador (`@view-transition`).
 - **Equipo:** tres tarjetas con iniciales (después, fotos), formación, una línea y links.
 
 ## Elevation & Depth
