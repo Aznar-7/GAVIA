@@ -1,0 +1,26 @@
+# Gavia
+
+> Estudio de software de Córdoba, Argentina. Diseñamos, construimos y mantenemos software y tecnología a medida para pymes de todo el país: sistemas de gestión, sitios y apps, automatización e integraciones, y dispositivos conectados (IoT).
+
+- Precio cerrado por etapa: se paga etapa por etapa y se puede frenar después de cualquiera.
+- El código es del cliente, con cada etapa pagada.
+- Sin costo por usuario.
+- La primera charla es gratis. Responde el mismo equipo que programa, en menos de un día hábil.
+- Si un programa que ya existe alcanza, lo decimos.
+
+## Servicios
+
+- [Sistemas de gestión a medida](https://www.gaviasoftware.com/servicios/sistemas-de-gestion-a-medida): stock, pedidos, turnos, clientes y reportes en un solo lugar.
+- [Sitios, apps web y móviles](https://www.gaviasoftware.com/servicios/desarrollo-web-y-apps): catálogos, portales de clientes y reservas online.
+- [Automatización e integraciones](https://www.gaviasoftware.com/servicios/automatizacion-e-integraciones): conectar programas y automatizar tareas repetidas.
+- [IoT y dispositivos conectados](https://www.gaviasoftware.com/servicios/iot-dispositivos-conectados): sensores y paneles para plantas, depósitos y locales.
+- [Mantenimiento de software](https://www.gaviasoftware.com/servicios/mantenimiento-de-software): soporte, mejoras y copias de seguridad con abono mensual opcional.
+
+## Guías
+
+- [¿Software a medida o un programa que ya existe?](https://www.gaviasoftware.com/a-medida-o-enlatado): cómo decidir, con un diagnóstico de cuatro preguntas.
+
+## Contacto
+
+- Mail: equipo@gaviasoftware.com
+- Sitio: https://www.gaviasoftware.com/#contacto
