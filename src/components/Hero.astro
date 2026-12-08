@@ -1,65 +1,156 @@
 ---
-// La entrada: "La charla". El hero es la primera conversación con el dueño de la pyme.
-// El visitante completa una frase ("Tengo [rubro] y hoy [lo que le pasa]") y Gavia le contesta,
-// en grande, con lo que le armaría. Si el rubro tiene página propia, aparece el link; "Contanos el
-// tuyo" lleva al formulario con la frase escrita. Sin tarjetas ni maquetas: la tipografía es la escena.
-// Sin JS se ve la frase con su primera respuesta y los selectores igual funcionan como formulario.
+// La entrada: resultado primero y producto en vivo.
+// Izquierda: una frase que el visitante arma, "[Los pedidos] de [tu distribuidora], en un solo lugar."
+// El final cambia con lo que elige; abajo, cómo es hoy y lo que le armamos.
+// Derecha: la pantalla del sistema que le armaríamos, que se rearma cada vez que cambia la frase.
+// Las partes elegibles muestran el texto elegido (puede ocupar varias líneas) y tienen encima un
+// select nativo invisible, que es el control real. Todo es un ejemplo y lo dice.
+// Sin JS: la frase y la pantalla del primer caso, y los selects igual se pueden usar.
 import { whatsappUrl } from "../config";
 import { RUBROS } from "../rubros";
 
 const en = Astro.currentLocale === "en";
 const wa = whatsappUrl();
 
-// Rubros: los que tienen página propia la enlazan (solo en español).
+type Fila = [string, string, string];
+type Caso = { v: string; sel: string; fin: string; hoy: string; r: string; pantalla: string; filas: Fila[]; aviso: string };
+
 const rubros = en
   ? [
-      { v: "distribuidora", t: "a distributor" },
-      { v: "comercio", t: "a shop" },
-      { v: "consultorio", t: "a clinic" },
-      { v: "inmobiliaria", t: "a real estate agency" },
-      { v: "fabrica", t: "a factory" },
-      { v: "estudio", t: "a professional firm" },
+      { v: "distribuidora", t: "your distribution business" },
+      { v: "comercio", t: "your shop" },
+      { v: "consultorio", t: "your clinic" },
+      { v: "inmobiliaria", t: "your real estate agency" },
+      { v: "fabrica", t: "your factory" },
+      { v: "estudio", t: "your firm" },
     ]
   : [
-      { v: "distribuidora", t: "una distribuidora" },
-      { v: "comercio", t: "un comercio" },
-      { v: "consultorio", t: "un consultorio" },
-      { v: "inmobiliaria", t: "una inmobiliaria" },
-      { v: "fabrica", t: "una fábrica" },
-      { v: "estudio", t: "un estudio" },
+      { v: "distribuidora", t: "tu distribuidora" },
+      { v: "comercio", t: "tu comercio" },
+      { v: "consultorio", t: "tu consultorio" },
+      { v: "inmobiliaria", t: "tu inmobiliaria" },
+      { v: "fabrica", t: "tu fábrica" },
+      { v: "estudio", t: "tu estudio" },
     ];
+
+const casos: Caso[] = en
+  ? [
+      {
+        v: "pedidos", sel: "The orders", fin: "all in one place.",
+        hoy: "Today they come in over WhatsApp and someone retypes them.",
+        r: "We'd build you a portal where customers order on their own and you see every order organized.",
+        pantalla: "Today's orders",
+        filas: [["#1042 Almacén Sur", "3 boxes", "New"], ["#1041 Kiosco Centro", "1 box", "Preparing"], ["#1040 Dietética Norte", "5 boxes", "On its way"]],
+        aviso: "Order #1043 received a minute ago",
+      },
+      {
+        v: "stock", sel: "The stock", fin: "always up to date.",
+        hoy: "Today it lives in a spreadsheet nobody updates on time.",
+        r: "We'd build you a system that deducts every sale and tells you when to restock.",
+        pantalla: "Stock",
+        filas: [["Flour 000", "12 units", "Restock"], ["Sunflower oil", "48 units", "OK"], ["Sugar", "6 units", "Restock"]],
+        aviso: "Alert sent: 2 products to restock",
+      },
+      {
+        v: "turnos", sel: "The appointments", fin: "never overlapping.",
+        hoy: "Today they're booked over WhatsApp and sometimes clash.",
+        r: "We'd build you online booking that never double-books and reminds every customer.",
+        pantalla: "Tomorrow's schedule",
+        filas: [["09:00", "Martina G.", "Confirmed"], ["10:30", "Lucas P.", "Reminded"], ["12:00", "Free", "Available"]],
+        aviso: "Reminders sent at 8:00",
+      },
+      {
+        v: "cobros", sel: "The payments", fin: "matched to every sale.",
+        hoy: "Today you match them by hand against the app and the bank.",
+        r: "We'd build you reconciliation that ties each payment to its sale, with fees deducted.",
+        pantalla: "Today's payments",
+        filas: [["Sale #2087, card", "$462.30", "Matched"], ["Sale #2086, transfer", "$1,200.00", "Matched"], ["Sale #2085, on account", "$834.00", "Unpaid"]],
+        aviso: "Fees today: $38.70",
+      },
+      {
+        v: "numeros", sel: "The numbers", fin: "ready without building them.",
+        hoy: "Today the monthly report is copy and paste.",
+        r: "We'd build you a report that puts itself together from what you already enter.",
+        pantalla: "This month",
+        filas: [["Sales", "$48,200", "Up to date"], ["Orders", "312", "Up to date"], ["Collected", "$41,000", "Up to date"]],
+        aviso: "Updated 5 minutes ago",
+      },
+      {
+        v: "tareas", sel: "The repetitive tasks", fin: "done on their own.",
+        hoy: "Today someone copies data from one program to another.",
+        r: "We'd connect your programs so nobody has to copy data by hand.",
+        pantalla: "Automatic tasks",
+        filas: [["Supplier invoices", "4 new", "Entered"], ["Payments to the sheet", "32", "Copied"], ["Customer notices", "18", "Sent"]],
+        aviso: "Nobody copied data by hand today",
+      },
+    ]
+  : [
+      {
+        v: "pedidos", sel: "Los pedidos", fin: "en un solo lugar.",
+        hoy: "Hoy llegan por WhatsApp y alguien los pasa a mano.",
+        r: "Te armamos un portal donde tus clientes piden solos y vos ves cada pedido ordenado.",
+        pantalla: "Pedidos de hoy",
+        filas: [["#1042 Almacén Sur", "3 cajas", "Nuevo"], ["#1041 Kiosco Centro", "1 caja", "Preparando"], ["#1040 Dietética Norte", "5 cajas", "En camino"]],
+        aviso: "Pedido #1043 recibido hace un minuto",
+      },
+      {
+        v: "stock", sel: "El stock", fin: "siempre al día.",
+        hoy: "Hoy vive en un Excel que nadie actualiza a tiempo.",
+        r: "Te armamos un sistema que descuenta cada venta y te avisa cuándo reponer.",
+        pantalla: "Stock",
+        filas: [["Harina 000", "12 u.", "Reponer"], ["Aceite girasol", "48 u.", "Bien"], ["Azúcar", "6 u.", "Reponer"]],
+        aviso: "Aviso enviado: 2 productos por reponer",
+      },
+      {
+        v: "turnos", sel: "Los turnos", fin: "sin pisarse.",
+        hoy: "Hoy se dan por WhatsApp y a veces se superponen.",
+        r: "Te armamos una agenda online que no deja reservar dos veces y le recuerda el turno a cada cliente.",
+        pantalla: "Agenda de mañana",
+        filas: [["09:00", "Martina G.", "Confirmado"], ["10:30", "Lucas P.", "Recordado"], ["12:00", "Libre", "Disponible"]],
+        aviso: "Recordatorios enviados a las 8:00",
+      },
+      {
+        v: "cobros", sel: "Los cobros", fin: "cruzados solos con cada venta.",
+        hoy: "Hoy los cruzás a mano con Mercado Pago y el banco.",
+        r: "Te armamos una conciliación que une cada cobro con su venta, con la comisión descontada.",
+        pantalla: "Cobros de hoy",
+        filas: [["Venta #2087, QR", "$ 46.230", "Conciliado"], ["Venta #2086, transferencia", "$ 120.000", "Conciliado"], ["Venta #2085, cuenta corriente", "$ 83.400", "Sin cobrar"]],
+        aviso: "Comisiones del día: $ 3.870",
+      },
+      {
+        v: "numeros", sel: "Los números", fin: "listos sin armarlos.",
+        hoy: "Hoy el reporte del mes se arma copiando y pegando.",
+        r: "Te armamos un reporte que se arma solo con lo que ya cargás.",
+        pantalla: "Este mes",
+        filas: [["Ventas", "$ 4.820.000", "Al día"], ["Pedidos", "312", "Al día"], ["Cobrado", "$ 4.100.000", "Al día"]],
+        aviso: "Actualizado hace 5 minutos",
+      },
+      {
+        v: "tareas", sel: "Las tareas repetidas", fin: "hechas solas.",
+        hoy: "Hoy alguien pasa datos a mano de un programa a otro.",
+        r: "Te conectamos los programas que ya usás para que nadie copie datos a mano.",
+        pantalla: "Tareas automáticas",
+        filas: [["Facturas de proveedores", "4 nuevas", "Cargadas"], ["Cobros a la planilla", "32", "Pasados"], ["Aviso a clientes", "18", "Enviados"]],
+        aviso: "Hoy nadie copió datos a mano",
+      },
+    ];
+
+// Estados que se pintan en naranja: lo que todavía pide atención.
+const atencion = ["Reponer", "Sin cobrar", "Nuevo", "Restock", "Unpaid", "New"];
+
+// Rubros con página propia (solo en español): el link aparece debajo de las acciones.
 const paginas: Record<string, { href: string; t: string }> = en
   ? {}
   : Object.fromEntries(
       RUBROS.map((r) => [r.slug.replace("software-para-", "").replace(/s$/, ""), { href: `/${r.slug}`, t: r.corto.toLowerCase() }]),
     );
 
-// Lo que le pasa hoy y lo que le armaríamos.
-const problemas = en
-  ? [
-      { v: "pedidos", t: "orders come in over WhatsApp", r: "We'd build you a portal where customers place orders themselves, and you see every one of them organized." },
-      { v: "stock", t: "stock lives in a spreadsheet", r: "We'd build you a stock system that deducts every sale and tells you when to restock." },
-      { v: "turnos", t: "appointments keep overlapping", r: "We'd build you online booking that never double-books and reminds every customer the day before." },
-      { v: "cobros", t: "I match payments to sales by hand", r: "We'd build you reconciliation that matches every payment to its sale, with fees deducted." },
-      { v: "reportes", t: "reports are copy and paste", r: "We'd build you a report that puts itself together from what you already enter." },
-      { v: "cuaderno", t: "everything is in a notebook", r: "We'd build you one system where everything is recorded, on the computer and on the phone." },
-    ]
-  : [
-      { v: "pedidos", t: "los pedidos llegan por WhatsApp", r: "Te armamos un portal donde tus clientes piden solos y vos ves cada pedido ordenado." },
-      { v: "stock", t: "el stock vive en un Excel", r: "Te armamos un sistema de stock que descuenta cada venta y te avisa cuándo reponer." },
-      { v: "turnos", t: "los turnos se pisan", r: "Te armamos una agenda online que no deja reservar dos veces y le recuerda el turno a cada cliente." },
-      { v: "cobros", t: "cruzo los cobros a mano", r: "Te armamos una conciliación que cruza cada cobro con su venta, con la comisión descontada." },
-      { v: "reportes", t: "los reportes son copiar y pegar", r: "Te armamos un reporte que se arma solo con lo que ya cargás." },
-      { v: "cuaderno", t: "todo está en un cuaderno", r: "Te armamos un sistema donde todo queda cargado, en la compu y en el celular." },
-    ];
-
 const t = en
   ? {
       sr: "Gavia, custom software for small and mid-sized companies.",
-      tengo: "I run",
-      y: "and right now",
+      de: "of",
+      queLabel: "What you want in order",
       rubroLabel: "Your type of business",
-      problemaLabel: "What happens today",
       escrito: "Before we start, you get in writing what it does, how long it takes and what it costs.",
       cta: "Tell us about yours",
       ver: "See what we do",
@@ -68,14 +159,15 @@ const t = en
       proofLink: "See our work",
       free: "The first call is free.",
       wa: "Message us on WhatsApp",
-      pedido: (r: string, p: string) => `I run ${r} and right now ${p}.`,
+      ejemplo: "Example",
+      pantallaAria: "Example screen of the system",
+      pedido: "I'd like {q} of {r} {f}",
     }
   : {
       sr: "Gavia, software a medida para pymes.",
-      tengo: "Tengo",
-      y: "y hoy",
+      de: "de",
+      queLabel: "Qué querés ordenar",
       rubroLabel: "Tu rubro",
-      problemaLabel: "Lo que te pasa hoy",
       escrito: "Antes de empezar te damos por escrito qué hace, cuánto tarda y cuánto cuesta.",
       cta: "Contanos el tuyo",
       ver: "Ver qué hacemos",
@@ -84,108 +176,161 @@ const t = en
       proofLink: "Ver lo que construimos",
       free: "La primera charla es gratis.",
       wa: "Escribinos por WhatsApp",
-      pedido: (r: string, p: string) => `Tengo ${r} y hoy ${p}.`,
+      ejemplo: "Ejemplo",
+      pantallaAria: "Pantalla de ejemplo del sistema",
+      pedido: "Quiero {q} de {r} {f}",
     };
-const datos = {
-  rubros: Object.fromEntries(rubros.map((r) => [r.v, r.t])),
-  problemas: Object.fromEntries(problemas.map((p) => [p.v, { t: p.t, r: p.r }])),
-  paginas,
-  paginaPre: t.paginaPre,
-  pedido: t.pedido("{r}", "{p}"),
-};
+
+const c0 = casos[0];
 const pagina0 = paginas[rubros[0].v];
+const datos = {
+  casos: Object.fromEntries(casos.map((c) => [c.v, c])),
+  rubros: Object.fromEntries(rubros.map((r) => [r.v, r.t])),
+  paginas,
+  atencion,
+  pedido: t.pedido,
+};
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title" data-charla={JSON.stringify(datos)}>
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero={JSON.stringify(datos)}>
   <div class="wrap stage">
-    <h1 id="hero-title" class="frase">
-      <span class="sr-only">{t.sr}</span>
-      <span class="l"><span>{t.tengo}</span></span>
-      <label class="pick">
-        <span class="sr-only">{t.rubroLabel}</span>
-        <span class="val" aria-hidden="true" data-val>{rubros[0].t}</span>
-        <select name="rubro" data-rubro>
-          {rubros.map((r) => <option value={r.v}>{r.t}</option>)}
-        </select>
-      </label>
-      <span class="l"><span>{t.y}</span></span>
-      <label class="pick">
-        <span class="sr-only">{t.problemaLabel}</span>
-        <span class="val" aria-hidden="true" data-val>{problemas[0].t}</span><span class="punto" aria-hidden="true">.</span>
-        <select name="problema" data-problema>
-          {problemas.map((p) => <option value={p.v}>{p.t}</option>)}
-        </select>
-      </label>
-    </h1>
+    <div class="copy">
+      <h1 id="hero-title" class="frase">
+        <span class="sr-only">{t.sr}</span>
+        <label class="pick">
+          <span class="sr-only">{t.queLabel}</span>
+          <span class="val" aria-hidden="true" data-val>{c0.sel}</span>
+          <select name="que" data-que>
+            {casos.map((c) => <option value={c.v}>{c.sel}</option>)}
+          </select>
+        </label>
+        <span class="de">{t.de}</span>
+        <label class="pick">
+          <span class="sr-only">{t.rubroLabel}</span>
+          <span class="val" aria-hidden="true" data-val>{rubros[0].t}</span><span class="coma" aria-hidden="true">,</span>
+          <select name="rubro" data-rubro>
+            {rubros.map((r) => <option value={r.v}>{r.t}</option>)}
+          </select>
+        </label>
+        <span class="fin" data-fin>{c0.fin}</span>
+      </h1>
 
-    <!-- Abajo, dos columnas: a la izquierda lo que te contestamos; a la derecha, el compromiso y las acciones. -->
-    <div class="abajo">
-      <p class="dice" data-dice aria-live="polite">{problemas[0].r}</p>
-      <div class="pie">
+      <div class="respuesta" aria-live="polite">
+        <p class="hoy" data-hoy>{c0.hoy}</p>
+        <p class="dice" data-dice>{c0.r}</p>
+      </div>
+
       <p class="escrito">{t.escrito}</p>
       <div class="actions">
         <a class="btn" href="#contacto" data-pedido>{t.cta}</a>
         <a class="btn ghost" href="#servicios">{t.ver}</a>
-        <a class="rubro-link" href={pagina0?.href ?? "#"} data-pagina hidden={!pagina0}>
-          {t.paginaPre} <span data-pagina-t>{pagina0?.t}</span>
-        </a>
       </div>
+      <a class="rubro-link" href={pagina0?.href ?? "#"} data-pagina hidden={!pagina0}>
+        {t.paginaPre} <span data-pagina-t>{pagina0?.t}</span>
+      </a>
       <p class="note">
         {t.proof} <a href="#casos">{t.proofLink}</a>
         <br />{t.free}
         {wa && <a href={wa} target="_blank" rel="noopener">{t.wa}</a>}
       </p>
-      </div>
     </div>
+
+    <!-- El producto en vivo: la pantalla del sistema para la frase elegida. -->
+    <figure class="screen" role="img" aria-label={`${t.pantallaAria}: ${c0.pantalla}`} data-screen>
+      <div class="bar">
+        <span data-titulo>{c0.pantalla}</span>
+        <span class="tag">{t.ejemplo}</span>
+      </div>
+      <ul data-filas>
+        {
+          c0.filas.map(([a, b, c], k) => (
+            <li style={`--r:${k}`}>
+              <span class="a">{a}</span>
+              <span class="b">{b}</span>
+              <span class:list={["chip", { warn: atencion.includes(c) }]}>{c}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="notice"><span class="dot" aria-hidden="true"></span><span data-aviso>{c0.aviso}</span></p>
+    </figure>
   </div>
 </section>
 
 <script>
   import { pedirContacto } from "../config";
-  // La charla: cada vez que el visitante cambia una parte de la frase, Gavia reescribe su respuesta.
-  const hero = document.querySelector<HTMLElement>("[data-charla]");
+  type Caso = { sel: string; fin: string; hoy: string; r: string; pantalla: string; filas: [string, string, string][]; aviso: string };
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
   if (hero) {
-    const d = JSON.parse(hero.dataset.charla!) as {
+    const d = JSON.parse(hero.dataset.hero!) as {
+      casos: Record<string, Caso>;
       rubros: Record<string, string>;
-      problemas: Record<string, { t: string; r: string }>;
       paginas: Record<string, { href: string; t: string }>;
-      paginaPre: string;
+      atencion: string[];
       pedido: string;
     };
+    const que = hero.querySelector<HTMLSelectElement>("[data-que]")!;
     const rubro = hero.querySelector<HTMLSelectElement>("[data-rubro]")!;
-    const problema = hero.querySelector<HTMLSelectElement>("[data-problema]")!;
-    const dice = hero.querySelector<HTMLElement>("[data-dice]")!;
-    const pagina = hero.querySelector<HTMLAnchorElement>("[data-pagina]")!;
-    const paginaT = hero.querySelector<HTMLElement>("[data-pagina-t]")!;
+    const $ = <T extends HTMLElement>(s: string) => hero.querySelector<T>(s)!;
+    const screen = $("[data-screen]");
+    const filas = $("[data-filas]");
 
-    const responder = () => {
-      dice.textContent = d.problemas[problema.value].r;
-      dice.classList.remove("nueva");
-      void dice.offsetWidth; // reinicia la animación si cambia dos veces seguidas
-      dice.classList.add("nueva");
+    // Vuelve a disparar una animación CSS: se saca la clase, se fuerza el cálculo y se vuelve a poner.
+    const replay = (el: HTMLElement, cls: string) => {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    };
+
+    const pintar = () => {
+      const c = d.casos[que.value];
+      $("[data-fin]").textContent = c.fin;
+      $("[data-hoy]").textContent = c.hoy;
+      $("[data-dice]").textContent = c.r;
+      replay($(".respuesta"), "nueva");
+      // La pantalla se rearma: título, filas (entran una por una) y aviso.
+      $("[data-titulo]").textContent = c.pantalla;
+      $("[data-aviso]").textContent = c.aviso;
+      screen.setAttribute("aria-label", `${screen.getAttribute("aria-label")!.split(":")[0]}: ${c.pantalla}`);
+      filas.replaceChildren(
+        ...c.filas.map(([a, b, chip], k) => {
+          const li = document.createElement("li");
+          li.style.setProperty("--r", String(k));
+          const sa = Object.assign(document.createElement("span"), { className: "a", textContent: a });
+          const sb = Object.assign(document.createElement("span"), { className: "b", textContent: b });
+          const sc = Object.assign(document.createElement("span"), {
+            className: d.atencion.includes(chip) ? "chip warn" : "chip",
+            textContent: chip,
+          });
+          li.append(sa, sb, sc);
+          return li;
+        }),
+      );
+      replay(screen, "nueva");
+      // Link a la página del rubro, si tiene.
       const p = d.paginas[rubro.value];
-      pagina.hidden = !p;
+      const link = $<HTMLAnchorElement>("[data-pagina]");
+      link.hidden = !p;
       if (p) {
-        pagina.href = p.href;
-        paginaT.textContent = p.t;
+        link.href = p.href;
+        $("[data-pagina-t]").textContent = p.t;
       }
     };
 
-    // Lo que se ve es el texto elegido (puede ocupar varias líneas); el select nativo, invisible
-    // encima, sigue siendo el control real: teclado, lector de pantalla y menú del celular.
-    [rubro, problema].forEach((s) => {
+    [que, rubro].forEach((s) => {
       const val = s.parentElement!.querySelector<HTMLElement>("[data-val]")!;
       s.addEventListener("change", () => {
         val.textContent = s.selectedOptions[0].text;
-        responder();
+        pintar();
       });
     });
 
     // "Contanos el tuyo": el formulario recibe la frase como la armó el visitante.
-    hero.querySelector("[data-pedido]")!.addEventListener("click", (e) => {
+    $("[data-pedido]").addEventListener("click", (e) => {
       e.preventDefault();
+      const c = d.casos[que.value];
       pedirContacto(
-        d.pedido.replace("{r}", d.rubros[rubro.value]).replace("{p}", d.problemas[problema.value].t),
+        d.pedido.replace("{q}", c.sel.toLowerCase()).replace("{r}", d.rubros[rubro.value]).replace("{f}", c.fin),
       );
     });
   }
@@ -203,30 +348,23 @@ const pagina0 = paginas[rubros[0].v];
   }
   .stage {
     display: grid;
-    gap: clamp(28px, 4.5vh, 48px);
-    padding-block: clamp(40px, 7vh, 96px);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px clamp(40px, 6vw, 104px);
+    align-items: center;
+    padding-block: clamp(40px, 6vh, 88px);
+  }
+  .copy {
+    display: grid;
+    justify-items: start;
   }
 
-  /* La frase: tipografía grande, las partes elegibles en naranja con su subrayado. */
+  /* La frase: el resultado en grande. Lo elegible, en naranja subrayado; el final, en blanco. */
   .frase {
-    max-width: 17em;
-    font-size: clamp(2.6rem, 5.8vw, 5.6rem);
+    font-size: clamp(2.5rem, 4.6vw, 4.5rem);
     font-weight: 600;
-    line-height: 1.08;
+    line-height: 1.06;
     letter-spacing: -0.035em;
-    text-wrap: balance;
   }
-  .l {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: top;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
-  }
-  .l > span {
-    display: inline-block;
-  }
-  /* La parte elegible: el texto en naranja con su subrayado y, encima, el select invisible. */
   .pick {
     position: relative;
     display: inline-block;
@@ -245,6 +383,9 @@ const pagina0 = paginas[rubros[0].v];
     text-underline-offset: 0.12em;
     text-decoration-skip-ink: none;
   }
+  .coma {
+    color: var(--on-navy);
+  }
   .pick select {
     position: absolute;
     inset: 0;
@@ -259,42 +400,38 @@ const pagina0 = paginas[rubros[0].v];
     outline-offset: 6px;
     border-radius: 4px;
   }
-  .punto {
-    color: var(--on-navy);
+  .fin {
+    display: block;
   }
 
-  .abajo {
+  .respuesta {
     display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: 32px clamp(40px, 6vw, 104px);
-    align-items: start;
+    gap: 10px;
+    max-width: 46ch;
+    margin-top: clamp(24px, 3.5vh, 40px);
   }
-  /* La respuesta: Gavia contesta en grande, en blanco. */
+  .hoy {
+    color: var(--paper-soft);
+    font-size: var(--fs-lg);
+  }
   .dice {
-    max-width: 24ch;
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     font-weight: 500;
-    line-height: 1.22;
-    letter-spacing: -0.02em;
-    color: var(--on-navy);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
     text-wrap: pretty;
   }
   .escrito {
-    max-width: 40ch;
-    font-size: var(--fs-lead);
-    line-height: 1.5;
+    max-width: 46ch;
+    margin-top: 14px;
     color: var(--paper-soft);
-  }
-
-  .pie {
-    display: grid;
-    gap: 22px;
+    font-size: var(--fs-md);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
+    gap: 12px;
+    margin-top: 26px;
   }
   .ghost {
     background: transparent;
@@ -307,12 +444,15 @@ const pagina0 = paginas[rubros[0].v];
     }
   }
   .rubro-link {
-    padding-block: 12px;
+    margin-top: 10px;
+    padding-block: 10px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--on-navy);
     text-decoration-color: var(--signal);
   }
   .note {
+    margin-top: 10px;
     font-size: var(--fs-sm);
     color: var(--paper-soft);
   }
@@ -324,30 +464,140 @@ const pagina0 = paginas[rubros[0].v];
     color: var(--on-navy);
   }
 
-  /* Movimiento: al cargar, la frase sube palabra por palabra; después, solo responde al visitante. */
-  :global(html.js:not(.reduce)) .l > span {
-    animation: line-up 900ms var(--ease-out) both;
+  /* ---------- El producto en vivo ---------- */
+  .screen {
+    --tinta: #12243a;
+    --raya: rgb(18 36 58 / 0.12);
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--tinta);
+    font-size: var(--fs-md);
+    box-shadow: 0 2px 4px rgb(8 18 30 / 0.24), 0 40px 80px rgb(8 18 30 / 0.45);
   }
-  :global(html.js:not(.reduce)) .l:nth-of-type(3) > span {
-    animation-delay: 140ms;
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px;
+    border-bottom: 2px solid var(--tinta);
+    font: 600 var(--fs-xl) / 1.2 var(--display);
+    letter-spacing: -0.015em;
   }
-  :global(html.js:not(.reduce)) .pick {
-    animation: fade 700ms var(--ease-out) 260ms both;
+  .tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(18 36 58 / 0.08);
+    font: 600 var(--fs-xs) / 1.5 var(--body);
+    letter-spacing: 0;
   }
-  :global(html.js:not(.reduce)) .dice:global(.nueva) {
-    animation: write 700ms var(--ease-out) both;
+  .screen ul {
+    margin: 0;
+    padding: 4px 22px;
+    list-style: none;
   }
-  @keyframes line-up {
-    from {
-      transform: translateY(105%);
-    }
+  .screen :global(li) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--raya);
   }
-  @keyframes fade {
+  .screen :global(li:last-child) {
+    border-bottom: 0;
+  }
+  .screen :global(.a) {
+    font-weight: 600;
+  }
+  .screen :global(.b) {
+    color: rgb(18 36 58 / 0.62);
+    white-space: nowrap;
+  }
+  .screen :global(.chip) {
+    min-width: 104px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e6f2ec;
+    color: #1e7a4f;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    text-align: center;
+  }
+  .screen :global(.chip.warn) {
+    background: #fdece3;
+    color: #b4461a;
+  }
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    background: #f1f4f7;
+    color: rgb(18 36 58 / 0.82);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background: #1e7a4f;
+  }
+
+  /* ---------- Movimiento ----------
+     Al cargar: la frase aparece y la pantalla se apoya, con sus filas entrando una por una.
+     Después, todo responde a lo que el visitante elige. */
+  :global(html.js:not(.reduce)) .frase {
+    animation: rise 800ms var(--ease-out) both;
+  }
+  :global(html.js:not(.reduce)) .screen {
+    animation: lay 1000ms var(--ease-out) 200ms both;
+  }
+  :global(html.js:not(.reduce)) .screen :global(li) {
+    animation: row 600ms var(--ease-out) both;
+    animation-delay: calc(450ms + var(--r) * 110ms);
+  }
+  :global(html.js:not(.reduce)) .screen:global(.nueva) :global(li) {
+    animation-delay: calc(60ms + var(--r) * 90ms);
+  }
+  :global(html.js:not(.reduce)) .screen:global(.nueva) .bar,
+  :global(html.js:not(.reduce)) .screen:global(.nueva) .notice {
+    animation: blink 500ms var(--ease-out) both;
+  }
+  :global(html.js:not(.reduce)) .respuesta:global(.nueva) > * {
+    animation: write 650ms var(--ease-out) both;
+  }
+  :global(html.js:not(.reduce)) .respuesta:global(.nueva) .dice {
+    animation-delay: 90ms;
+  }
+  :global(html.js:not(.reduce)) .dot {
+    animation: late 2.4s ease-in-out infinite;
+  }
+  @keyframes rise {
     from {
       opacity: 0;
+      transform: translateY(16px);
     }
   }
-  /* La respuesta se escribe de izquierda a derecha, renglón por renglón a la vez. */
+  @keyframes lay {
+    from {
+      opacity: 0;
+      transform: translateY(28px) rotate(1deg);
+    }
+  }
+  @keyframes row {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  @keyframes blink {
+    from {
+      opacity: 0.35;
+    }
+  }
   @keyframes write {
     from {
       clip-path: inset(0 100% 0 0);
@@ -358,27 +608,45 @@ const pagina0 = paginas[rubros[0].v];
       opacity: 1;
     }
   }
+  @keyframes late {
+    50% {
+      opacity: 0.3;
+    }
+  }
 
+  /* Pantallas de poco alto: un poco más compacto para que todo entre. */
+  @media (min-width: 1001px) and (max-height: 800px) {
+    .frase {
+      font-size: clamp(2.25rem, 3.8vw, 3.6rem);
+    }
+    .note {
+      display: none;
+    }
+  }
   @media (max-width: 1000px) {
-    .abajo {
+    .stage {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .screen {
+      max-width: 560px;
     }
   }
   @media (max-width: 640px) {
     .frase {
-      font-size: clamp(2.1rem, 9.6vw, 3rem);
-    }
-    /* En el celular cada parte elegible va en su renglón, para que el toque sea cómodo. */
-    .pick {
-      display: block;
-      width: fit-content;
+      font-size: clamp(2.1rem, 9.4vw, 2.8rem);
     }
     .actions {
       display: grid;
       width: 100%;
     }
-    .rubro-link {
-      text-align: center;
+    .screen {
+      font-size: var(--fs-sm);
+    }
+    .screen :global(.b) {
+      display: none;
+    }
+    .screen :global(.chip) {
+      min-width: 0;
     }
   }
 </style>
