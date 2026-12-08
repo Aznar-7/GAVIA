@@ -1,0 +1,445 @@
+---
+// "¿Te conviene hacerlo a medida?": cuatro preguntas y un dictamen honesto en papel, que
+// puede decir que no nos necesitás. El papel se completa a medida que respondés y se firma
+// al final. El resultado precarga el contacto.
+// Lo usan la portada y la guía /a-medida-o-enlatado.
+const preguntas = [
+  {
+    name: "proceso",
+    q: "¿Lo que querés resolver lo hace igual cualquier negocio?",
+    corto: "Tu proceso",
+    ops: [
+      { v: "std", t: "Sí, es estándar", d: "Facturar, cobrar, liquidar sueldos." },
+      { v: "propio", t: "No, es como trabajamos nosotros", d: "Tu forma de vender, producir o atender." },
+    ],
+  },
+  {
+    name: "conexiones",
+    q: "¿Tiene que conectarse con algo que ya usás?",
+    corto: "Conexiones",
+    ops: [
+      { v: "no", t: "No hace falta", d: "Funciona por su cuenta." },
+      { v: "si", t: "Sí", d: "Otros programas, planillas o máquinas." },
+    ],
+  },
+  {
+    name: "personas",
+    q: "¿Cuántas personas lo usarían?",
+    corto: "Personas",
+    ops: [
+      { v: "pocas", t: "Una a tres", d: "Vos y alguien más." },
+      { v: "muchas", t: "Más de tres", d: "Varias áreas o sucursales." },
+    ],
+  },
+  {
+    name: "probado",
+    q: "¿Probaste algún programa que ya existe?",
+    corto: "Lo que probaste",
+    ops: [
+      { v: "no", t: "Todavía no", d: "Vengo con Excel, papel o WhatsApp." },
+      { v: "si", t: "Sí, y no se adapta", d: "Terminamos haciendo todo por fuera." },
+    ],
+  },
+];
+
+// Los tres dictámenes posibles. El primero dice que no nos necesitás, y lo decimos en serio.
+const dictamenes = {
+  existente: {
+    t: "Te alcanza con un programa que ya existe.",
+    d: "Para lo estándar hay sistemas probados que se pagan por mes. Probá uno antes de encargar nada. Si querés, te decimos cuál probaríamos nosotros, sin cobrarte.",
+    cta: "Pedinos una recomendación",
+  },
+  combinar: {
+    t: "Conviene un programa conocido, conectado a lo tuyo.",
+    d: "Usá un sistema existente para lo estándar y nosotros armamos lo que le falta: la conexión con tus planillas, un reporte o la tarea que hoy alguien hace a mano.",
+    cta: "Contanos qué le falta",
+  },
+  medida: {
+    t: "Conviene hacerlo a medida.",
+    d: "Tu forma de trabajar es parte de tu negocio y un programa genérico te obligaría a cambiarla. Lo hacemos a tu medida, sin costo por usuario y con el código a tu nombre.",
+    cta: "Contanos tu proyecto",
+  },
+};
+---
+
+<section class="section" id="diagnostico" aria-labelledby="diagnostico-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="diagnostico-title" data-reveal>¿Te conviene hacerlo a medida?</h2>
+      <p data-reveal style="--d:1">
+        Cuatro preguntas. Si te alcanza con un programa que ya existe, te lo decimos, aunque eso signifique que no nos
+        necesitás.
+      </p>
+    </div>
+
+    <div class="tool" data-diag data-dictamenes={JSON.stringify(dictamenes)}>
+      <form class="qs" aria-label="Diagnóstico">
+        {
+          preguntas.map((p, i) => (
+            <fieldset data-reveal style={`--d:${i}`}>
+              <legend>{p.q}</legend>
+              <div class="ops">
+                {p.ops.map((o) => (
+                  <label class="op tap">
+                    <input type="radio" name={p.name} value={o.v} data-corto={p.corto} data-texto={o.t} />
+                    <span class="op-t">{o.t}</span>
+                    <span class="op-d">{o.d}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))
+        }
+      </form>
+
+      <figure class="paper" data-js aria-labelledby="dictamen-t">
+        <div class="head">
+          <p class="title" id="dictamen-t">Dictamen</p>
+          <span class="tag">Tu caso</span>
+        </div>
+        <dl class="answers">
+          {
+            preguntas.map((p) => (
+              <div data-line={p.name}>
+                <dt>{p.corto}</dt>
+                <dd><span class="ink" /></dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="wait" data-wait aria-live="polite">Respondé las cuatro preguntas.</p>
+        <div class="verdict" data-verdict aria-live="polite" hidden>
+          <p class="v-t" data-v-t></p>
+          <p class="v-d" data-v-d></p>
+          <div class="sign">
+            <svg viewBox="0 0 120 44" aria-hidden="true"><path pathLength="1" d="M4 32C14 14 22 6 26 8c5 3-8 26-4 27 5 1 12-18 17-17 4 1-3 14 1 15 5 1 9-9 14-8 5 1 3 7 8 6 9-1 26-8 50-12" /></svg>
+            <p>Gavia</p>
+          </div>
+          <button type="button" class="btn" data-v-cta></button>
+        </div>
+      </figure>
+    </div>
+    <p class="nojs" data-off>
+      Contanos cómo trabajás hoy en el <a href="#contacto">formulario de contacto</a> y te decimos qué te conviene.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { pedirContacto } from "../config";
+  const root = document.querySelector<HTMLElement>("[data-diag]");
+  if (root) {
+    const form = root.querySelector("form")!;
+    const dictamenes = JSON.parse(root.dataset.dictamenes!) as Record<string, { t: string; d: string; cta: string }>;
+    const wait = root.querySelector<HTMLElement>("[data-wait]")!;
+    const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+    const cta = root.querySelector<HTMLButtonElement>("[data-v-cta]")!;
+    const total = form.querySelectorAll("fieldset").length;
+    let actual = "";
+
+    const valor = (name: string) => (form.elements.namedItem(name) as RadioNodeList).value;
+
+    // Lo estándar, sin conexiones y sin haber probado nada: un programa existente.
+    // Si no, suma lo que empuja hacia lo propio; proceso propio y programas que no se adaptan pesan doble.
+    const decidir = () => {
+      if (valor("proceso") === "std" && valor("conexiones") === "no" && valor("probado") === "no") return "existente";
+      const puntos =
+        (valor("proceso") === "propio" ? 2 : 0) +
+        (valor("conexiones") === "si" ? 1 : 0) +
+        (valor("personas") === "muchas" ? 1 : 0) +
+        (valor("probado") === "si" ? 2 : 0);
+      return puntos >= 4 ? "medida" : "combinar";
+    };
+
+    form.addEventListener("change", (e) => {
+      const input = e.target as HTMLInputElement;
+      // La respuesta se escribe en el papel.
+      const line = root.querySelector<HTMLElement>(`[data-line="${input.name}"]`)!;
+      line.querySelector(".ink")!.textContent = input.dataset.texto!;
+      line.classList.remove("on");
+      void line.offsetWidth; // reinicia el trazo si cambia la respuesta
+      line.classList.add("on");
+
+      const respondidas = new Set(new FormData(form).keys()).size;
+      if (respondidas < total) {
+        const faltan = total - respondidas;
+        wait.textContent = faltan === 1 ? "Falta una respuesta." : `Faltan ${faltan} respuestas.`;
+        return;
+      }
+      const tipo = decidir();
+      if (tipo === actual) return;
+      actual = tipo;
+      const d = dictamenes[tipo];
+      root.querySelector("[data-v-t]")!.textContent = d.t;
+      root.querySelector("[data-v-d]")!.textContent = d.d;
+      cta.textContent = d.cta;
+      wait.textContent = "";
+      verdict.hidden = false;
+      verdict.classList.remove("in");
+      void verdict.offsetWidth;
+      verdict.classList.add("in");
+      // En el celular el papel queda abajo: se acerca para que se vea el dictamen.
+      if (matchMedia("(max-width: 1000px)").matches) verdict.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    cta.addEventListener("click", () => {
+      const lineas = [...form.querySelectorAll<HTMLInputElement>("input:checked")].map(
+        (i) => `- ${i.dataset.corto}: ${i.dataset.texto}`,
+      );
+      pedirContacto(`Hice el diagnóstico: ${dictamenes[actual].t}\n${lineas.join("\n")}`);
+    });
+  }
+</script>
+
+<style>
+  .tool {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px clamp(40px, 6vw, 104px);
+    align-items: start;
+  }
+  .qs {
+    display: grid;
+    gap: 28px;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 12px;
+    font: 600 var(--fs-lg) / 1.3 var(--display);
+    letter-spacing: -0.01em;
+  }
+  .ops {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  /* Cada opción es un renglón tocable; el radio es el cuadradito de la marca. */
+  .op {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 14px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .op:hover {
+      border-color: var(--ink);
+    }
+  }
+  .op:has(input:checked) {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .op:has(input:focus-visible) {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+  input {
+    appearance: none;
+    grid-row: span 2;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    border: 1.5px solid var(--ink);
+    translate: 0 1px;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  }
+  input:checked {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+  input:focus-visible {
+    outline: none;
+  }
+  .op-t {
+    font-weight: 600;
+  }
+  .op-d {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  /* El dictamen: papel en los dos temas, como la propuesta de la portada. */
+  .paper {
+    --tinta: #12243a;
+    --raya: rgb(18 36 58 / 0.14);
+    position: sticky;
+    top: 104px;
+    margin: 0;
+    padding: clamp(24px, 2.6vw, 36px);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--tinta);
+    box-shadow: 0 1px 2px rgb(18 36 58 / 0.08), 0 24px 56px rgb(18 36 58 / 0.16);
+  }
+  :global([data-theme="dark"]) .paper {
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 30px 60px rgb(0 0 0 / 0.4);
+  }
+  .paper ::selection {
+    background: var(--tinta);
+    color: #fff;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--tinta);
+  }
+  .title {
+    font: 600 var(--fs-xl) / 1.1 var(--display);
+    letter-spacing: -0.02em;
+  }
+  .tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(18 36 58 / 0.08);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .answers {
+    margin: 0;
+  }
+  .answers div {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--raya);
+    font-size: var(--fs-sm);
+  }
+  dt {
+    color: rgb(18 36 58 / 0.68);
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    min-height: 1.6em;
+    font-weight: 600;
+  }
+  /* La respuesta se escribe de izquierda a derecha, como a mano. */
+  .ink {
+    display: inline-block;
+  }
+  :global(html:not(.reduce)) .on .ink {
+    animation: write 600ms var(--ease-out) both;
+  }
+  @keyframes write {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .wait {
+    margin-top: 16px;
+    color: rgb(18 36 58 / 0.68);
+    font-size: var(--fs-sm);
+  }
+  .wait:empty {
+    display: none;
+  }
+  .verdict {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    margin-top: 20px;
+  }
+  .v-t {
+    font: 700 var(--fs-xl) / 1.15 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .v-d {
+    max-width: 52ch;
+    color: rgb(18 36 58 / 0.82);
+  }
+  .sign {
+    width: min(100%, 220px);
+    margin-block: 4px 8px;
+  }
+  .sign svg {
+    width: 112px;
+    height: 42px;
+    margin-bottom: -6px;
+    overflow: visible;
+  }
+  .sign path {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+  .sign p {
+    padding-top: 8px;
+    border-top: 1px solid var(--tinta);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+  /* Aparece el dictamen: el texto sube y la firma se dibuja después. */
+  :global(html:not(.reduce)) .verdict.in > :not(.sign) {
+    animation: rise 700ms var(--ease-out) both;
+  }
+  :global(html:not(.reduce)) .verdict.in .v-d {
+    animation-delay: 80ms;
+  }
+  :global(html:not(.reduce)) .verdict.in .btn {
+    animation-delay: 900ms;
+  }
+  :global(html:not(.reduce)) .verdict.in .sign path {
+    animation: sign 900ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes sign {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .nojs {
+    margin-top: 24px;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 1000px) {
+    .tool {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .paper {
+      position: static;
+      max-width: 560px;
+    }
+  }
+  @media (max-width: 560px) {
+    .ops {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .answers div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+</style>
