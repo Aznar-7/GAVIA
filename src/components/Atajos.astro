@@ -36,7 +36,7 @@ const waIcon = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tru
       box.hidden = reached || naranjas.size > 0;
     });
     io.observe(contacto);
-    document.querySelectorAll("main .btn:not(.secondary)").forEach((b) => io.observe(b));
+    document.querySelectorAll("main .btn:not(.secondary):not(.ghost)").forEach((b) => io.observe(b));
   }
 </script>
 

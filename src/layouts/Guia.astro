@@ -53,7 +53,7 @@ const ld = {
           </nav>
           <div class="ask">
             <p>¿Preferís que te lo expliquemos para tu caso? La primera charla es gratis.</p>
-            <a class="btn secondary" href="#contacto">Preguntarnos</a>
+            <a class="btn secondary" href="#contacto" data-pedir={`lo que leí en "${titulo}"`}>Preguntarnos</a>
           </div>
         </aside>
       </div>
@@ -217,7 +217,7 @@ const ld = {
     padding-left: 1.4em;
   }
   .prose :global(li::marker) {
-    color: var(--signal-text);
+    color: var(--ink);
     font-weight: 700;
   }
   .prose :global(b) {

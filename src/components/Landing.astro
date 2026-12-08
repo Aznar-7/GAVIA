@@ -141,7 +141,10 @@ const ld = {
           {
             s.faq.map((f) => (
               <details>
-                <summary>{f.q}</summary>
+                <summary>
+                  <span>{f.q}</span>
+                  <span class="mark" aria-hidden="true" />
+                </summary>
                 <p>{f.a}</p>
               </details>
             ))
@@ -164,15 +167,6 @@ const ld = {
   <Atajos />
 </Base>
 
-<script>
-  import { pedirContacto } from "../config";
-  document.querySelectorAll<HTMLAnchorElement>("[data-pedir]").forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      pedirContacto(`Me interesa: ${a.dataset.pedir}`);
-    }),
-  );
-</script>
 
 <style>
   .split {
@@ -194,7 +188,7 @@ const ld = {
     padding: 0;
     list-style: none;
   }
-  /* Las señales llevan el cuadradito de la marca, como la hoja de la portada. */
+  /* Las señales llevan el cuadradito de la marca, en tinta: el naranja queda para la acción. */
   .senales {
     gap: 14px;
     font-size: var(--fs-lg);
@@ -210,7 +204,7 @@ const ld = {
     flex: none;
     width: 8px;
     height: 8px;
-    background: var(--signal);
+    background: var(--ink);
     translate: 0 -2px;
   }
   .ejemplos {
@@ -335,13 +329,47 @@ const ld = {
   details {
     border-top: 1px solid var(--line);
   }
+  /* Igual que las preguntas de la portada: una cruz que al abrir queda en guion. */
   summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
     padding-block: 20px;
     font: 600 var(--fs-lg) / 1.35 var(--display);
     cursor: pointer;
+    list-style: none;
   }
-  summary::marker {
-    color: var(--signal);
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .mark {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  .mark::before,
+  .mark::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+    transition: transform 220ms var(--ease-out);
+  }
+  .mark::before {
+    left: 0;
+    right: 0;
+    top: 8px;
+    height: 2px;
+  }
+  .mark::after {
+    top: 0;
+    bottom: 0;
+    left: 8px;
+    width: 2px;
+  }
+  details[open] .mark::after {
+    transform: scaleY(0);
   }
   details p {
     padding-bottom: 20px;

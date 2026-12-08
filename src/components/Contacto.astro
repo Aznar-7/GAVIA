@@ -76,7 +76,16 @@ const wa = whatsappUrl();
 </section>
 
 <script>
-  import { sendForm, medir, CONTACT_EMAIL } from "../config";
+  import { sendForm, medir, pedirContacto, CONTACT_EMAIL } from "../config";
+
+  // Cualquier link con data-pedir, en cualquier página, lleva acá con el pedido ya escrito.
+  // Sin JS, el link igual trae al formulario por su href.
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLElement>("[data-pedir]");
+    if (!a) return;
+    e.preventDefault();
+    pedirContacto(`Me interesa: ${a.dataset.pedir}`);
+  });
   import { ahoraEnCordoba, plazoRespuesta } from "../respuesta";
 
   // La promesa de "un día hábil" hecha hora concreta, con el reloj de Córdoba. Se actualiza sola.
@@ -139,6 +148,8 @@ const wa = whatsappUrl();
     try {
       // Si dejó un mail, "Responder" en el correo le contesta directo a esa persona.
       if (isEmail) data._replyto = value;
+      // De qué página escribió: es la única medición de conversión que llega sin analytics.
+      data.pagina = location.pathname;
       const result = await sendForm(`Proyecto: ${data.nombre}`, data);
       if (result === "mailto") {
         status.textContent = `Te armamos el mail listo para enviar. Si no se abrió tu correo, escribinos a ${CONTACT_EMAIL}.`;
@@ -240,11 +251,12 @@ const wa = whatsappUrl();
     width: 8px;
     height: 8px;
     background: var(--success);
-    animation: late 2.4s var(--ease-out) infinite;
+    animation: late 2.4s ease-in-out infinite;
   }
   @keyframes late {
-    0% { box-shadow: 0 0 0 0 rgb(30 122 79 / 0.45); }
-    70%, 100% { box-shadow: 0 0 0 8px rgb(30 122 79 / 0); }
+    50% {
+      opacity: 0.3;
+    }
   }
   .next {
     margin: 0;
