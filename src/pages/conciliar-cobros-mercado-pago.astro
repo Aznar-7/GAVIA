@@ -13,6 +13,16 @@ const fuente = "https://www.iprofesional.com/tecnologia/470266-la-paradoja-de-la
   lead="Cobrar por QR o transferencia es fácil. Saber qué venta pagó cada cobro y cuánto te quedó después de comisiones y retenciones, no tanto. Te contamos cómo hacerlo a mano, bien, y cuándo deja de convenir."
   path="/conciliar-cobros-mercado-pago"
   fecha="2026-12-08"
+  pantalla={{
+    titulo: "Cobros de hoy",
+    filas: [
+      ["Venta #2087, QR", "$ 46.230", "Conciliado"],
+      ["Venta #2086, transferencia", "$ 120.000", "Conciliado"],
+      ["Venta #2085, link de pago", "$ 83.400", "Sin cobrar"],
+    ],
+    aviso: "Comisiones del día: $ 3.870",
+    cambio: { fila: 2, chip: "Conciliado", aviso: "Todo conciliado, sin abrir tres apps" },
+  }}
 >
   <Fragment slot="acciones">
     <a class="btn" href="#contacto">Contanos cómo cobrás</a>

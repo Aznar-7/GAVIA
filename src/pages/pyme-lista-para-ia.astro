@@ -13,6 +13,16 @@ const fuente = "https://mercado.com.ar/ruta-digital/ia-en-pymes-argentinas-416-y
   lead="La inteligencia artificial sirve, pero no hace magia con datos desordenados. Antes de pagar una herramienta, fijate si tu empresa tiene lo que la IA necesita para trabajar."
   path="/pyme-lista-para-ia"
   fecha="2026-12-08"
+  pantalla={{
+    titulo: "Comprobantes leídos",
+    filas: [
+      ["Factura A 0003-00012345", "$ 182.400", "Cargada"],
+      ["Remito 0001-00004410", "12 bultos", "Cargado"],
+      ["Factura B 0007-00000981", "$ 54.900", "Revisar"],
+    ],
+    aviso: "Lo dudoso queda para que lo revise una persona",
+    cambio: { fila: 2, chip: "Cargada", aviso: "Revisada y cargada por tu equipo" },
+  }}
 >
   <Fragment slot="acciones">
     <a class="btn" href="#contacto">Preguntanos por tu caso</a>

@@ -35,6 +35,16 @@ const caminos = [
   lead="Si lo que necesitás es lo mismo que necesita cualquier negocio, usá un programa que ya existe. A medida conviene cuando tu forma de trabajar es lo que te diferencia, o cuando los programas que probaste te obligan a hacer todo por fuera."
   path="/a-medida-o-enlatado"
   fecha="2026-12-08"
+  pantalla={{
+    titulo: "Lo que hoy se hace por fuera",
+    filas: [
+      ["Pedidos", "WhatsApp", "A mano"],
+      ["Stock", "Excel", "A mano"],
+      ["Cobros", "Mercado Pago", "A mano"],
+    ],
+    aviso: "3 tareas que tu programa actual no cubre",
+    cambio: { fila: 0, chip: "Conectado", aviso: "Lo que falta, armado a medida" },
+  }}
 >
   <Fragment slot="acciones">
     <a class="btn" href="#diagnostico">Hacer el diagnóstico</a>
