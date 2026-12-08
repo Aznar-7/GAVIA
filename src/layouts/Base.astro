@@ -10,9 +10,12 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  /** Rutas de la misma página en cada idioma, para los hreflang (solo la portada las tiene). */
+  alternates?: { es: string; en: string };
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, alternates } = Astro.props;
+const en = Astro.currentLocale === "en";
 const site = Astro.site ?? new URL("https://www.gaviasoftware.com");
 const ogImage = new URL("/og.png", site);
 const canonical = new URL(Astro.url.pathname, site);
@@ -68,7 +71,7 @@ const org = {
 ---
 
 <!doctype html>
-<html lang="es-AR">
+<html lang={en ? "en" : "es-AR"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -95,7 +98,16 @@ const org = {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:locale" content="es_AR" />
+    <meta property="og:locale" content={en ? "en_US" : "es_AR"} />
+    {
+      alternates && (
+        <>
+          <link rel="alternate" hreflang="es-AR" href={new URL(alternates.es, site)} />
+          <link rel="alternate" hreflang="en" href={new URL(alternates.en, site)} />
+          <link rel="alternate" hreflang="x-default" href={new URL(alternates.es, site)} />
+        </>
+      )
+    }
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Gavia" />
     <meta property="og:image" content={ogImage} />
@@ -109,7 +121,7 @@ const org = {
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <a class="skip" href="#contenido">{en ? "Skip to content" : "Saltar al contenido"}</a>
     <slot />
     {ANALYTICS && !noindex && <Analytics />}
     <script>

@@ -21,11 +21,19 @@ export const medir = (evento: string, datos?: Record<string, string>) => {
 };
 
 // El equipo: lo usan la sección Equipo, Contacto y los datos para Google.
-export const TEAM: { nombre: string; formacion: string; linea: string; links: { label: string; href: string }[] }[] = [
+export const TEAM: {
+  nombre: string;
+  formacion: string;
+  linea: string;
+  /** Lo mismo, para la versión en inglés. */
+  en: { formacion: string; linea: string };
+  links: { label: string; href: string }[];
+}[] = [
   {
     nombre: "Vicente Aznar",
     formacion: "Ingeniería en Sistemas",
     linea: "Dos años desarrollando sistemas completos, de la base de datos a la pantalla.",
+    en: { formacion: "Information Systems Engineering", linea: "Two years building complete systems, from the database to the screen." },
     links: [
       { label: "Portfolio", href: "https://vicenteaznar.dev" },
       { label: "GitHub", href: "https://github.com/Aznar-7" },
@@ -35,6 +43,7 @@ export const TEAM: { nombre: string; formacion: string; linea: string; links: { 
     nombre: "Agustín García",
     formacion: "Ingeniería en Sistemas",
     linea: "Analiza cómo trabaja tu empresa y lo baja a requerimientos claros.",
+    en: { formacion: "Information Systems Engineering", linea: "Studies how your business works and turns it into clear requirements." },
     links: [
       { label: "Portfolio", href: "https://juan-agustin-garcia.vercel.app/" },
       { label: "GitHub", href: "https://github.com/agusgarcia74" },
@@ -44,6 +53,7 @@ export const TEAM: { nombre: string; formacion: string; linea: string; links: { 
     nombre: "Benjamín Viberti",
     formacion: "Ingeniería en Computación",
     linea: "Del hardware al software: sabe cómo funciona la máquina por dentro.",
+    en: { formacion: "Computer Engineering", linea: "From hardware to software: knows how the machine works inside." },
     links: [
       { label: "GitHub", href: "https://github.com/benjaviberti" },
     ],
@@ -67,6 +77,7 @@ export const FORM_ENDPOINT = "https://formspree.io/f/xgaozdej";
  * Lo usan "¿Te suena alguna?" y Qué hacemos.
  */
 export function pedirContacto(pedido: string) {
+  // pedido ya viene en el idioma de la página.
   medir("pedir_contacto", { pedido: pedido.split("\n")[0].slice(0, 100) });
   if (document.getElementById("c-done")?.hidden === false) document.getElementById("c-again")?.click();
   const msg = document.getElementById("c-mensaje") as HTMLTextAreaElement | null;

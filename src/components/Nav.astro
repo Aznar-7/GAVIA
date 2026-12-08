@@ -1,34 +1,37 @@
 ---
 import Logo from "./Logo.astro";
 
-// Con "/" adelante, los links también funcionan desde las páginas de servicios y la guía.
-const links = [
-  { href: "/#casos", label: "Casos" },
-  { href: "/#servicios", label: "Qué hacemos" },
-  { href: "/#como-trabajamos", label: "Cómo trabajamos" },
-  { href: "/#condiciones", label: "Condiciones" },
-  { href: "/#equipo", label: "Equipo" },
-];
+// Con la portada adelante ("/" o "/en/"), los links también funcionan desde las páginas internas.
+const en = Astro.currentLocale === "en";
+const home = en ? "/en/" : "/";
+const links = (
+  en
+    ? [["casos", "Work"], ["servicios", "What we do"], ["como-trabajamos", "How we work"], ["condiciones", "Terms"], ["equipo", "Team"]]
+    : [["casos", "Casos"], ["servicios", "Qué hacemos"], ["como-trabajamos", "Cómo trabajamos"], ["condiciones", "Condiciones"], ["equipo", "Equipo"]]
+).map(([id, label]) => ({ id, href: `${home}#${id}`, label }));
+// El otro idioma: siempre a su portada (las páginas internas existen solo en español).
+const otro = en ? { href: "/", label: "ES", nombre: "Ver en español", lang: "es" } : { href: "/en/", label: "EN", nombre: "View in English", lang: "en" };
 ---
 
 <header class="nav" data-nav>
   <div class="wrap row">
-    <a href="/#top" class="home" aria-label="Gavia, ir al inicio"><Logo size={24} tone="paper" /></a>
+    <a href={`${home}#top`} class="home" aria-label={en ? "Gavia, home" : "Gavia, ir al inicio"}><Logo size={24} tone="paper" /></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links" data-js>
-      <span class="sr-only">Abrir menú</span>
+      <span class="sr-only">{en ? "Open menu" : "Abrir menú"}</span>
       <span class="bars" aria-hidden="true"></span>
     </button>
-    <nav aria-label="Secciones" id="nav-links">
+    <nav aria-label={en ? "Sections" : "Secciones"} id="nav-links">
       <ul>
-        {links.map((l) => <li><a href={l.href} data-spy={l.href.slice(2)}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} data-spy={l.id}>{l.label}</a></li>)}
       </ul>
     </nav>
     <button class="theme" type="button" aria-pressed="false" data-js>
-      <span class="sr-only">Modo oscuro</span>
+      <span class="sr-only">{en ? "Dark mode" : "Modo oscuro"}</span>
       <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
       <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
     </button>
-    <a class="btn cta" href="#contacto">Contanos tu proyecto</a>
+    <a class="lang" href={otro.href} hreflang={otro.lang} lang={otro.lang} aria-label={otro.nombre}>{otro.label}</a>
+    <a class="btn cta" href="#contacto">{en ? "Tell us about your project" : "Contanos tu proyecto"}</a>
   </div>
 </header>
 
@@ -39,7 +42,7 @@ const links = [
 
   // Mientras se ve la entrada, el botón de la barra se esconde: el hero ya tiene su "Contanos tu proyecto".
   const hero = document.getElementById("top");
-  if (hero) new IntersectionObserver(([e]) => nav.classList.toggle("on-hero", e.isIntersecting), { rootMargin: "-72px 0px 0px 0px", threshold: 0.35 }).observe(hero);
+  if (hero) new IntersectionObserver(([e]) => nav.classList.toggle("on-hero", e.isIntersecting), { rootMargin: "-72px 0px 0px 0px", threshold: 0 }).observe(hero);
 
   const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
   addEventListener("scroll", onScroll, { passive: true });
@@ -74,7 +77,8 @@ const links = [
   const setOpen = (open: boolean) => {
     nav.classList.toggle("open", open);
     menu.setAttribute("aria-expanded", String(open));
-    menu.querySelector(".sr-only")!.textContent = open ? "Cerrar menú" : "Abrir menú";
+    const en = document.documentElement.lang === "en";
+    menu.querySelector(".sr-only")!.textContent = open ? (en ? "Close menu" : "Cerrar menú") : en ? "Open menu" : "Abrir menú";
   };
   menu.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
   links.forEach((l) => l.addEventListener("click", () => setOpen(false)));
@@ -156,6 +160,25 @@ const links = [
     opacity: 0;
     visibility: hidden;
     transition: opacity 260ms var(--ease-out), visibility 0s 260ms;
+  }
+  /* Cambio de idioma: dos letras, a la par del botón de tema. */
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    margin-inline: -8px;
+    border-radius: var(--radius-sm);
+    color: var(--paper-soft);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+  .lang:hover {
+    color: var(--on-navy);
+    background: rgb(255 255 255 / 0.1);
   }
   .theme {
     display: grid;
@@ -293,6 +316,27 @@ const links = [
     }
     .theme {
       margin-left: auto;
+    }
+  }
+  /* El idioma va pegado al botón de tema también en tablet y celular. */
+  @media (max-width: 960px) {
+    .lang {
+      order: 1;
+      margin-inline: 0;
+    }
+    .theme {
+      order: 2;
+    }
+    .menu {
+      order: 3;
+    }
+  }
+  @media (max-width: 640px) {
+    .lang {
+      margin-left: auto;
+    }
+    .theme {
+      margin-left: 0;
     }
   }
 </style>
