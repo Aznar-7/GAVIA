@@ -1,0 +1,14 @@
+---
+// Una página por rubro en la raíz del sitio (/software-para-inmobiliarias…), desde src/rubros.ts.
+// [rubro] es un parámetro: solo existen las rutas que devuelve getStaticPaths; el resto da 404.
+import type { GetStaticPaths } from "astro";
+import Landing from "../components/Landing.astro";
+import { RUBROS } from "../rubros";
+
+export const getStaticPaths = (() => RUBROS.map((r) => ({ params: { rubro: r.slug }, props: { r } }))) satisfies GetStaticPaths;
+
+const { r } = Astro.props as { r: (typeof RUBROS)[number] };
+const otros = RUBROS.filter((o) => o.slug !== r.slug).map((o) => ({ href: `/${o.slug}`, label: o.corto }));
+---
+
+<Landing p={r} path={`/${r.slug}`} otros={otros} otrosLabel="Otros rubros" />

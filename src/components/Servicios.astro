@@ -2,6 +2,7 @@
 // Qué vendemos: cada servicio se nombra por lo que le resuelve al dueño, con su categoría al lado
 // para quien la busque así. "Consultar por esto" lleva al formulario con el pedido escrito.
 import { SERVICIOS as servicios } from "../servicios";
+import { RUBROS } from "../rubros";
 ---
 
 <section class="section tint" id="servicios" aria-labelledby="servicios-title">
@@ -14,6 +15,10 @@ import { SERVICIOS as servicios } from "../servicios";
       </p>
       <p class="honest" data-reveal style="--d:2">
         Si un programa que ya existe te alcanza, te lo decimos. Preferimos que no gastes de más.
+      </p>
+      <p class="rubros" data-reveal style="--d:3">
+        Por rubro:
+        {RUBROS.map((r, i) => <><a href={`/${r.slug}`}>{r.corto.toLowerCase()}</a>{i < RUBROS.length - 1 ? ", " : "."}</>)}
       </p>
     </div>
     <ul class="list">
@@ -76,6 +81,14 @@ import { SERVICIOS as servicios } from "../servicios";
     padding-left: 14px;
     border-left: 1px solid var(--signal);
     font-size: var(--fs-md);
+  }
+  .rubros {
+    font-size: var(--fs-md);
+  }
+  .rubros a {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-color: var(--signal);
   }
   .tipo {
     margin-top: 4px;

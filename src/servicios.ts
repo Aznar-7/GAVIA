@@ -2,11 +2,13 @@
 // Cada servicio se nombra por lo que le resuelve al dueño (t) y por cómo se lo busca en Google (tipo).
 // Lo que dice cada página es un compromiso: no sumar nada que el equipo no vaya a cumplir.
 
-export type Servicio = {
+/** Lo que necesita una página de servicio o de rubro (ver components/Landing.astro). */
+export type Pagina = {
   slug: string;
   t: string;
   tipo: string;
-  d: string;
+  /** Segunda línea del título; si falta, "{tipo} a medida, para pymes…". */
+  tono?: string;
   /** Título y descripción para Google. */
   seo: { title: string; description: string };
   /** Primer párrafo de la página. */
@@ -15,10 +17,12 @@ export type Servicio = {
   senales: string[];
   /** Cosas concretas que se pueden construir. */
   ejemplos: { t: string; d: string }[];
-  /** Prueba: lo que ya hicimos que se parece. */
+  /** Prueba: lo que ya hicimos que se parece. Si no hay, se dice. */
   prueba: string;
   faq: { q: string; a: string }[];
 };
+
+export type Servicio = Pagina & { d: string };
 
 export const SERVICIOS: Servicio[] = [
   {
@@ -105,7 +109,7 @@ export const SERVICIOS: Servicio[] = [
     slug: "automatizacion-e-integraciones",
     t: "Sacarte tareas de encima",
     tipo: "Integraciones y automatización",
-    d: "Conectamos los programas que ya usás y hacemos solos los trámites que hoy alguien repite a mano.",
+    d: "Conectamos los programas que ya usás, como Mercado Pago con tus ventas, y hacemos solos los trámites que hoy alguien repite a mano.",
     seo: {
       title: "Automatización de procesos e integraciones para pymes | Gavia",
       description:
@@ -119,6 +123,7 @@ export const SERVICIOS: Servicio[] = [
       "Hay que revisar algo todo el tiempo para enterarse cuando cambia.",
     ],
     ejemplos: [
+      { t: "Cobros conciliados", d: "Cada cobro de Mercado Pago o transferencia cruzado con su venta y su comisión." },
       { t: "Programas conectados", d: "Lo que se carga en uno aparece en el otro, sin pasarlo a mano." },
       { t: "Avisos automáticos", d: "Un mail o un mensaje cuando pasa algo que te importa." },
       { t: "Reportes que se arman solos", d: "Los números del mes listos, sin copiar y pegar." },
