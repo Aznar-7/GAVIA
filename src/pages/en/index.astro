@@ -1,0 +1,39 @@
+---
+// The English home. Same components as the Spanish one: each reads Astro.currentLocale ("en"
+// here, because the page lives under /en/) and picks its own copy. The diagnostic and the
+// local service, industry and guide pages stay Spanish-only (they speak to the Argentine market).
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Hero from "../../components/Hero.astro";
+import Ejemplos from "../../components/Ejemplos.astro";
+import Proyectos from "../../components/Proyectos.astro";
+import Servicios from "../../components/Servicios.astro";
+import Proceso from "../../components/Proceso.astro";
+import Condiciones from "../../components/Condiciones.astro";
+import Equipo from "../../components/Equipo.astro";
+import Preguntas from "../../components/Preguntas.astro";
+import Contacto from "../../components/Contacto.astro";
+import Footer from "../../components/Footer.astro";
+import Atajos from "../../components/Atajos.astro";
+---
+
+<Base
+  title="Gavia | Custom software studio in Córdoba, Argentina"
+  description="Custom software for small and mid-sized companies: management systems, web and mobile apps, automation and IoT. Fixed price per stage, and the code is yours."
+  alternates={{ es: "/", en: "/en/" }}
+>
+  <Nav />
+  <main id="contenido">
+    <Hero />
+    <Ejemplos />
+    <Proyectos />
+    <Servicios />
+    <Proceso />
+    <Condiciones />
+    <Equipo />
+    <Preguntas />
+    <Contacto />
+  </main>
+  <Footer />
+  <Atajos />
+</Base>
