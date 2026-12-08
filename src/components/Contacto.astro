@@ -76,7 +76,7 @@ const wa = whatsappUrl();
 </section>
 
 <script>
-  import { sendForm, CONTACT_EMAIL } from "../config";
+  import { sendForm, medir, CONTACT_EMAIL } from "../config";
   import { ahoraEnCordoba, plazoRespuesta } from "../respuesta";
 
   // La promesa de "un día hábil" hecha hora concreta, con el reloj de Córdoba. Se actualiza sola.
@@ -148,6 +148,7 @@ const wa = whatsappUrl();
         result === "demo"
           ? "Modo prueba: el envío real se activa al configurar el formulario. Así lo va a ver el cliente."
           : `Gracias, ${data.nombre.split(/\s+/)[0]}. Te respondemos a ${data.contacto} en menos de un día hábil.`;
+      if (result === "sent") medir("contacto_enviado", { pagina: location.pathname });
       box.classList.add("is-done");
       form.hidden = true;
       done.hidden = false;

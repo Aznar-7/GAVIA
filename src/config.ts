@@ -1,3 +1,5 @@
+import { track } from "@vercel/analytics";
+
 // Datos de contacto en un solo lugar.
 export const CONTACT_EMAIL = "equipo@gaviasoftware.com";
 
@@ -9,6 +11,14 @@ export const whatsappUrl = (text = "Hola, quiero contarles un proyecto.") =>
 // Vercel Web Analytics (visitas, sin cookies). Activarlo primero en el panel de Vercel
 // (proyecto → Analytics → Enable) y después poner true; si no, el script da 404.
 export const ANALYTICS = false;
+
+/**
+ * Registra un evento en Vercel Analytics (diagnóstico hecho, contacto enviado…). Sin ANALYTICS
+ * no hace nada. Ojo: los eventos propios requieren el plan Pro de Vercel; en Hobby solo hay visitas.
+ */
+export const medir = (evento: string, datos?: Record<string, string>) => {
+  if (ANALYTICS) track(evento, datos);
+};
 
 // El equipo: lo usan la sección Equipo, Contacto y los datos para Google.
 export const TEAM: { nombre: string; formacion: string; linea: string; links: { label: string; href: string }[] }[] = [
@@ -57,6 +67,7 @@ export const FORM_ENDPOINT = "https://formspree.io/f/xgaozdej";
  * Lo usan "¿Te suena alguna?" y Qué hacemos.
  */
 export function pedirContacto(pedido: string) {
+  medir("pedir_contacto", { pedido: pedido.split("\n")[0].slice(0, 100) });
   if (document.getElementById("c-done")?.hidden === false) document.getElementById("c-again")?.click();
   const msg = document.getElementById("c-mensaje") as HTMLTextAreaElement | null;
   if (msg && !msg.value.includes(pedido)) {

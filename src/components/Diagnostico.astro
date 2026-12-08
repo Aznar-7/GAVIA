@@ -126,7 +126,7 @@ const dictamenes = {
 </section>
 
 <script>
-  import { pedirContacto } from "../config";
+  import { medir, pedirContacto } from "../config";
   const root = document.querySelector<HTMLElement>("[data-diag]");
   if (root) {
     const form = root.querySelector("form")!;
@@ -170,6 +170,7 @@ const dictamenes = {
       if (tipo === actual) return;
       actual = tipo;
       const d = dictamenes[tipo];
+      medir("diagnostico", { dictamen: tipo });
       root.querySelector("[data-v-t]")!.textContent = d.t;
       root.querySelector("[data-v-d]")!.textContent = d.d;
       cta.textContent = d.cta;
