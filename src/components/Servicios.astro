@@ -1,33 +1,7 @@
 ---
 // Qué vendemos: cada servicio se nombra por lo que le resuelve al dueño, con su categoría al lado
 // para quien la busque así. "Consultar por esto" lleva al formulario con el pedido escrito.
-const servicios = [
-  {
-    t: "Ordenar tu negocio",
-    tipo: "Sistemas de gestión",
-    d: "Stock, pedidos, turnos, clientes o facturación en un solo lugar, con lo que necesita ver cada persona de tu equipo.",
-  },
-  {
-    t: "Atender mejor a tus clientes",
-    tipo: "Sitios, apps web y móviles",
-    d: "Un sitio, un portal o una app para que te encuentren, pidan o reserven sin tener que llamarte.",
-  },
-  {
-    t: "Sacarte tareas de encima",
-    tipo: "Integraciones y automatización",
-    d: "Conectamos los programas que ya usás y hacemos solos los trámites que hoy alguien repite a mano.",
-  },
-  {
-    t: "Saber qué pasa en tu planta",
-    tipo: "Dispositivos conectados (IoT)",
-    d: "Sensores y equipos conectados a tu sistema, para medir y controlar lo que hoy se anota a mano. Ya armamos paneles con ESP32 y equipos con Raspberry Pi.",
-  },
-  {
-    t: "Que todo siga andando",
-    tipo: "Mantenimiento",
-    d: "Después de la entrega seguimos: soporte, mejoras y copias de seguridad con un abono mensual.",
-  },
-];
+import { SERVICIOS as servicios } from "../servicios";
 ---
 
 <section class="section tint" id="servicios" aria-labelledby="servicios-title">
@@ -47,7 +21,7 @@ const servicios = [
         servicios.map((s, i) => (
           <li data-reveal style={`--d:${i + 1}`}>
             <div>
-              <h3>{s.t}</h3>
+              <h3><a href={`/servicios/${s.slug}`}>{s.t}</a></h3>
               <p class="tipo">{s.tipo}</p>
             </div>
             <div class="d">
@@ -138,6 +112,17 @@ const servicios = [
   }
   h3 {
     font-size: var(--fs-xl);
+  }
+  /* El título lleva a la página del servicio: se subraya en naranja al pasar. */
+  h3 a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  h3 a:hover,
+  li:hover h3 a {
+    text-decoration-color: var(--signal);
   }
   p {
     color: var(--ink-soft);

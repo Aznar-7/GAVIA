@@ -84,6 +84,11 @@
   box-sizing: border-box;
 }
 
+/* Entre páginas del sitio (portada, servicios, guía) el navegador funde una en la otra, sin JS. */
+@view-transition {
+  navigation: auto;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;

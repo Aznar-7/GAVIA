@@ -1,25 +1,26 @@
 ---
 import Logo from "./Logo.astro";
 
+// Con "/" adelante, los links también funcionan desde las páginas de servicios y la guía.
 const links = [
-  { href: "#servicios", label: "Qué hacemos" },
-  { href: "#como-trabajamos", label: "Cómo trabajamos" },
-  { href: "#condiciones", label: "Condiciones" },
-  { href: "#casos", label: "Casos" },
-  { href: "#equipo", label: "Equipo" },
+  { href: "/#servicios", label: "Qué hacemos" },
+  { href: "/#como-trabajamos", label: "Cómo trabajamos" },
+  { href: "/#condiciones", label: "Condiciones" },
+  { href: "/#casos", label: "Casos" },
+  { href: "/#equipo", label: "Equipo" },
 ];
 ---
 
 <header class="nav" data-nav>
   <div class="wrap row">
-    <a href="#top" class="home" aria-label="Gavia, ir al inicio"><Logo size={24} tone="paper" /></a>
+    <a href="/#top" class="home" aria-label="Gavia, ir al inicio"><Logo size={24} tone="paper" /></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links" data-js>
       <span class="sr-only">Abrir menú</span>
       <span class="bars" aria-hidden="true"></span>
     </button>
     <nav aria-label="Secciones" id="nav-links">
       <ul>
-        {links.map((l) => <li><a href={l.href} data-spy={l.href.slice(1)}>{l.label}</a></li>)}
+        {links.map((l) => <li><a href={l.href} data-spy={l.href.slice(2)}>{l.label}</a></li>)}
       </ul>
     </nav>
     <button class="theme" type="button" aria-pressed="false" data-js>
