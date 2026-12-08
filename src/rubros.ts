@@ -9,6 +9,17 @@ export const RUBROS: (Pagina & { corto: string })[] = [
     t: "Software para inmobiliarias",
     tipo: "Sitio y sistema para inmobiliarias",
     tono: "Sitio con buscador y panel para publicar propiedades, hecho en Córdoba.",
+    pantalla: {
+      titulo: "Propiedades",
+      filas: [
+        ["Casa 3 dorm., Villa Belgrano", "USD 145.000", "Publicada"],
+        ["Depto. 2 amb., Nueva Córdoba", "$ 450.000", "Borrador"],
+        ["Lote 600 m², Mendiolaza", "USD 38.000", "Publicada"],
+      ],
+      aviso: "2 consultas nuevas desde el sitio",
+      cambio: { fila: 1, chip: "Publicada", aviso: "Publicada en el sitio hace un instante" },
+    },
+    pruebaImg: "propier",
     seo: {
       title: "Sitio web y sistema para inmobiliarias en Córdoba | Gavia",
       description:
@@ -22,7 +33,10 @@ export const RUBROS: (Pagina & { corto: string })[] = [
       "Dependés de los portales para que te encuentren.",
     ],
     ejemplos: [
-      { t: "Sitio con buscador", d: "Filtros por zona, precio y tipo, y una ficha por propiedad con fotos y botón de WhatsApp." },
+      {
+        t: "Sitio con buscador",
+        d: "Filtros por zona, precio y tipo, y una ficha por propiedad con fotos y botón de WhatsApp.",
+      },
       { t: "Panel para publicar", d: "Cargás la propiedad una vez y aparece en el sitio, sin tocar código." },
       { t: "Consultas ordenadas", d: "Cada consulta llega con la propiedad que la persona estaba mirando." },
       { t: "Fichas para compartir", d: "El link de cada ficha, listo para mandar por WhatsApp." },
@@ -46,6 +60,16 @@ export const RUBROS: (Pagina & { corto: string })[] = [
     t: "Software para consultorios",
     tipo: "Turnos y gestión para consultorios",
     tono: "Turnos online, recordatorios y fichas de pacientes, a la medida de tu consultorio.",
+    pantalla: {
+      titulo: "Agenda de mañana",
+      filas: [
+        ["09:00", "Martina G.", "Confirmado"],
+        ["10:30", "Lucas P.", "Sin confirmar"],
+        ["12:00", "Libre", "Disponible"],
+      ],
+      aviso: "Recordatorios enviados a las 8:00",
+      cambio: { fila: 1, chip: "Confirmado", aviso: "Lucas confirmó por el recordatorio" },
+    },
     seo: {
       title: "Sistema de turnos y gestión para consultorios | Gavia",
       description:
@@ -87,6 +111,16 @@ export const RUBROS: (Pagina & { corto: string })[] = [
     t: "Software para distribuidoras",
     tipo: "Pedidos, stock y repartos",
     tono: "Pedidos, stock, cobros y repartos en un solo sistema, para distribuidoras y comercios.",
+    pantalla: {
+      titulo: "Repartos de hoy",
+      filas: [
+        ["#1042 Almacén Sur", "3 bultos", "Entregado"],
+        ["#1043 Kiosco Centro", "1 bulto", "En camino"],
+        ["#1044 Dietética Norte", "5 bultos", "Pendiente"],
+      ],
+      aviso: "4 de 9 entregas hechas",
+      cambio: { fila: 1, chip: "Entregado", aviso: "5 de 9 entregas hechas" },
+    },
     seo: {
       title: "Sistema de pedidos, stock y repartos para distribuidoras | Gavia",
       description:

@@ -1,3 +1,5 @@
+import type { DatosPantalla } from "./components/Pantalla.astro";
+
 // Lo que vendemos, en un solo lugar: la lista de la portada, las páginas /servicios/[slug] y el pie.
 // Cada servicio se nombra por lo que le resuelve al dueño (t) y por cómo se lo busca en Google (tipo).
 // Lo que dice cada página es un compromiso: no sumar nada que el equipo no vaya a cumplir.
@@ -17,8 +19,12 @@ export type Pagina = {
   senales: string[];
   /** Cosas concretas que se pueden construir. */
   ejemplos: { t: string; d: string }[];
+  /** Ventana de ejemplo de la cabecera (datos inventados, marcada "Ejemplo"). */
+  pantalla: DatosPantalla;
   /** Prueba: lo que ya hicimos que se parece. Si no hay, se dice. */
   prueba: string;
+  /** Captura real que acompaña la prueba; solo si la prueba es ese proyecto. */
+  pruebaImg?: "propier" | "utnhub";
   faq: { q: string; a: string }[];
 };
 
@@ -30,6 +36,17 @@ export const SERVICIOS: Servicio[] = [
     t: "Ordenar tu negocio",
     tipo: "Sistemas de gestión",
     d: "Stock, pedidos, turnos, clientes o facturación en un solo lugar, con lo que necesita ver cada persona de tu equipo.",
+    pantalla: {
+      titulo: "Panel del día",
+      filas: [
+        ["Pedidos nuevos", "14", "Al día"],
+        ["Stock bajo el mínimo", "3 productos", "Reponer"],
+        ["Turnos de mañana", "9", "Confirmados"],
+      ],
+      aviso: "Actualizado hace un minuto",
+      cambio: { fila: 1, chip: "Pedido hecho", aviso: "Pedido al proveedor enviado solo" },
+    },
+    pruebaImg: "propier",
     seo: {
       title: "Sistema de gestión a medida para pymes en Córdoba | Gavia",
       description:
@@ -70,6 +87,17 @@ export const SERVICIOS: Servicio[] = [
     t: "Atender mejor a tus clientes",
     tipo: "Sitios, apps web y móviles",
     d: "Un sitio, un portal o una app para que te encuentren, pidan o reserven sin tener que llamarte.",
+    pantalla: {
+      titulo: "Consultas de hoy",
+      filas: [
+        ["Casa en Cerro de las Rosas", "WhatsApp", "Respondida"],
+        ["Depto. en Nueva Córdoba", "Formulario", "Nueva"],
+        ["Reserva sábado 10:30", "Online", "Confirmada"],
+      ],
+      aviso: "3 consultas, ninguna por teléfono",
+      cambio: { fila: 1, chip: "Respondida", aviso: "Todas las consultas respondidas" },
+    },
+    pruebaImg: "propier",
     seo: {
       title: "Desarrollo de sitios web y apps a medida en Córdoba | Gavia",
       description:
@@ -110,6 +138,17 @@ export const SERVICIOS: Servicio[] = [
     t: "Sacarte tareas de encima",
     tipo: "Integraciones y automatización",
     d: "Conectamos los programas que ya usás, como Mercado Pago con tus ventas, y hacemos solos los trámites que hoy alguien repite a mano.",
+    pantalla: {
+      titulo: "Tareas automáticas",
+      filas: [
+        ["Cobros conciliados", "32 de 32", "Listo"],
+        ["Reporte mensual", "08:00", "Enviado"],
+        ["Facturas de proveedores", "4 nuevas", "Pendiente"],
+      ],
+      aviso: "Corriendo solas desde las 07:00",
+      cambio: { fila: 2, chip: "Cargadas", aviso: "4 facturas cargadas sin tocar nada" },
+    },
+    pruebaImg: "utnhub",
     seo: {
       title: "Automatización de procesos e integraciones para pymes | Gavia",
       description:
@@ -147,6 +186,16 @@ export const SERVICIOS: Servicio[] = [
     t: "Saber qué pasa en tu planta",
     tipo: "Dispositivos conectados (IoT)",
     d: "Sensores y equipos conectados a tu sistema, para medir y controlar lo que hoy se anota a mano. Ya armamos paneles con ESP32 y equipos con Raspberry Pi.",
+    pantalla: {
+      titulo: "Cámara de frío",
+      filas: [
+        ["Sensor 1", "3,8 °C", "Normal"],
+        ["Sensor 2", "7,4 °C", "Alerta"],
+        ["Puerta", "Cerrada", "Normal"],
+      ],
+      aviso: "Aviso enviado al encargado",
+      cambio: { fila: 1, chip: "Normal", aviso: "Temperatura otra vez en rango", b: "4,1 °C" },
+    },
     seo: {
       title: "IoT y dispositivos conectados para empresas en Córdoba | Gavia",
       description:
@@ -182,6 +231,17 @@ export const SERVICIOS: Servicio[] = [
     t: "Que todo siga andando",
     tipo: "Mantenimiento",
     d: "Después de la entrega seguimos: soporte, mejoras y copias de seguridad con un abono mensual.",
+    pantalla: {
+      titulo: "Reporte de noviembre",
+      filas: [
+        ["Copias de seguridad", "30 de 30", "Verificadas"],
+        ["Actualizaciones", "2 aplicadas", "Al día"],
+        ["Exportar pedidos a Excel", "Pedido", "Pendiente"],
+      ],
+      aviso: "Reporte mensual listo para leer",
+      cambio: { fila: 2, chip: "Entregado", aviso: "Pedido del mes entregado" },
+    },
+    pruebaImg: "utnhub",
     seo: {
       title: "Mantenimiento y soporte de software para pymes | Gavia",
       description:

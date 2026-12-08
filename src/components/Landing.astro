@@ -9,6 +9,15 @@ import Contacto from "./Contacto.astro";
 import Footer from "./Footer.astro";
 import Atajos from "./Atajos.astro";
 import type { Pagina } from "../servicios";
+import { Image } from "astro:assets";
+import capPropier from "../assets/propier/ficha.png";
+import capUtnhub from "../assets/utnhub/inicio.png";
+
+// Capturas reales para la prueba. Las fotos de Propier son de ejemplo hasta que carguen su cartera.
+const capturas = {
+  propier: { src: capPropier, alt: "Ficha de una casa en el sitio de Propier: fotos, precio, datos y botón de WhatsApp.", nota: "Sitio de Propier, en desarrollo. Fotos de ejemplo." },
+  utnhub: { src: capUtnhub, alt: "Pantalla de inicio de UTN Hub: avance de la carrera, agenda del día y próximos compromisos.", nota: "UTN Hub, en uso." },
+};
 
 interface Props {
   p: Pagina;
@@ -61,6 +70,7 @@ const ld = {
       tono={s.tono ?? `${s.tipo} a medida, para pymes de Córdoba y de todo el país.`}
       lead={s.intro}
       miga={{ href: "/#servicios", label: "Qué hacemos" }}
+      pantalla={s.pantalla}
     >
       <a class="btn" href="#contacto" data-pedir={s.t}>Consultar por esto</a>
       <a class="btn ghost" href="/a-medida-o-enlatado">¿Te conviene a medida?</a>
@@ -96,7 +106,13 @@ const ld = {
         <div class="prueba">
           <h2 id="prueba-title" data-reveal>Algo parecido que ya hicimos.</h2>
           <p data-reveal style="--d:1">{s.prueba}</p>
-          <a href="/#casos" data-reveal style="--d:2">Ver los casos</a>
+          {s.pruebaImg && (
+            <figure class="captura" data-reveal style="--d:2">
+              <Image src={capturas[s.pruebaImg].src} alt={capturas[s.pruebaImg].alt} widths={[480, 720, 1000]} sizes="(max-width: 1000px) 92vw, 36vw" loading="lazy" />
+              <figcaption>{capturas[s.pruebaImg].nota}</figcaption>
+            </figure>
+          )}
+          <a href="/#casos" data-reveal style="--d:3">Ver los casos</a>
         </div>
         <div>
           <h2 class="h-sm" data-reveal>Cómo trabajamos.</h2>
@@ -116,6 +132,10 @@ const ld = {
         <div>
           <h2 id="faq-title" data-reveal>Preguntas.</h2>
           <p class="more" data-reveal style="--d:1"><a href="/#preguntas">Ver todas las preguntas</a></p>
+          <div class="ask" data-reveal style="--d:2">
+            <p>¿No está la tuya? Te responde alguien del equipo, no un bot.</p>
+            <a class="btn secondary" href="#contacto">Hacenos tu pregunta</a>
+          </div>
         </div>
         <div class="faq">
           {
@@ -279,6 +299,36 @@ const ld = {
     font-weight: 700;
   }
 
+  /* Captura real, en un marco simple: es la prueba, no decoración. */
+  .captura {
+    margin: 8px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  .captura :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+  }
+  figcaption {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .ask {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    margin-top: 32px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+  }
+  .ask p {
+    color: var(--ink-soft);
+  }
   .faq {
     border-bottom: 1px solid var(--line);
   }
