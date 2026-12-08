@@ -1,17 +1,21 @@
 ---
-// Cabecera de las páginas internas (servicios y guía): azul de marca como la portada, más corta.
-// Las acciones van en el slot. El título sube como en la portada.
+// Cabecera de las páginas internas (servicios, rubros y guías): azul de marca como la portada,
+// más corta. Las acciones van en el slot. El título sube como en la portada. Si hay pantalla,
+// va a la derecha, centrada, con su cambio en vivo (ver Pantalla.astro).
+import Pantalla, { type DatosPantalla } from "./Pantalla.astro";
 interface Props {
   titulo: string;
   tono: string;
   lead: string;
   miga: { href: string; label: string };
+  pantalla?: DatosPantalla;
 }
-const { titulo, tono, lead, miga } = Astro.props;
+const { titulo, tono, lead, miga, pantalla } = Astro.props;
 ---
 
 <section class="top" aria-labelledby="page-title">
-  <div class="wrap inner">
+  <div class:list={["wrap", "grid", { con: pantalla }]}>
+  <div class="inner">
     <nav class="crumbs" aria-label="Estás en">
       <a href="/">Gavia</a>
       <span aria-hidden="true">/</span>
@@ -24,13 +28,32 @@ const { titulo, tono, lead, miga } = Astro.props;
     <p class="lead rise" style="--i:1">{lead}</p>
     <div class="actions rise" style="--i:2"><slot /></div>
   </div>
+  {pantalla && <div class="visual"><Pantalla d={pantalla} /></div>}
+  </div>
 </section>
 
 <style>
   .top {
+    position: relative;
+    z-index: 1;
     background: var(--navy);
     color: var(--on-navy);
     padding-block: clamp(32px, 5vw, 64px) clamp(48px, 7vw, 96px);
+  }
+  .grid.con {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px clamp(40px, 6vw, 104px);
+    align-items: center;
+  }
+  :global(html.js:not(.reduce)) .visual {
+    animation: lay 1100ms var(--ease-out) 240ms both;
+  }
+  @keyframes lay {
+    from {
+      opacity: 0;
+      transform: translateY(32px) rotate(1deg);
+    }
   }
   .inner {
     display: grid;
@@ -117,6 +140,15 @@ const { titulo, tono, lead, miga } = Astro.props;
     from {
       opacity: 0;
       transform: translateY(14px);
+    }
+  }
+  @media (max-width: 1000px) {
+    .grid.con {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .visual {
+      max-width: 560px;
+      width: 100%;
     }
   }
   @media (max-width: 640px) {
