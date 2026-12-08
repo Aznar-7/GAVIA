@@ -71,7 +71,7 @@ export const RUBROS: (Pagina & { corto: string })[] = [
       cambio: { fila: 1, chip: "Confirmado", aviso: "Lucas confirmó por el recordatorio" },
     },
     seo: {
-      title: "Sistema de turnos y gestión para consultorios | Gavia",
+      title: "Sistema de turnos y gestión para consultorios en Córdoba | Gavia",
       description:
         "Turnos online, recordatorios automáticos y fichas de pacientes para consultorios, sin costo por profesional. Estudio de software de Córdoba.",
     },
@@ -122,7 +122,7 @@ export const RUBROS: (Pagina & { corto: string })[] = [
       cambio: { fila: 1, chip: "Entregado", aviso: "5 de 9 entregas hechas" },
     },
     seo: {
-      title: "Sistema de pedidos, stock y repartos para distribuidoras | Gavia",
+      title: "Sistema de pedidos y stock para distribuidoras en Córdoba | Gavia",
       description:
         "Pedidos online, stock con alertas, cobros de Mercado Pago conciliados y hoja de ruta para el chofer. Software a medida para distribuidoras y comercios.",
     },

@@ -2,6 +2,7 @@
 import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "../styles/global.css";
 import { ANALYTICS, CONTACT_EMAIL, SOCIAL, TEAM } from "../config";
+import { SERVICIOS } from "../servicios";
 import Analytics from "@vercel/analytics/astro";
 import bodyFont from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
 
@@ -26,7 +27,8 @@ const org = {
       name: "Gavia",
       alternateName: "Gavia Software",
       url: site.toString(),
-      description,
+      // Fija: la empresa se describe igual en todas las páginas, aunque cada una tenga su descripción.
+      description: "Estudio de software de Córdoba, Argentina. Software a medida para pymes: sistemas de gestión, sitios y apps, automatización e IoT.",
       email: CONTACT_EMAIL,
       foundingDate: "2026-10",
       foundingLocation: { "@type": "Place", name: "Córdoba, Argentina" },
@@ -45,7 +47,7 @@ const org = {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Servicios",
-        itemListElement: ["Sistemas de gestión a medida", "Aplicaciones web y móviles", "Integraciones entre sistemas", "Automatización de procesos", "Dispositivos conectados e IoT", "Mantenimiento de software"].map((name) => ({
+        itemListElement: SERVICIOS.map((s) => s.tipo).map((name) => ({
           "@type": "Offer",
           itemOffered: { "@type": "Service", name, areaServed: "AR" },
         })),
