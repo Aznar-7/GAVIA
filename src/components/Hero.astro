@@ -1,10 +1,10 @@
 ---
-// La entrada: una carta de rumbo. Toda la portada es una carta náutica en el azul de la marca.
-// Al cargar, una línea de rumbo naranja navega en zigzag (como un velero que bordea) por cuatro
-// problemas típicos de una pyme; en cada punto el problema se tacha y aparece lo que hacemos.
-// Al final la línea dibuja la G del logo y engorda hasta ser la marca, con el punto naranja
-// que late como un faro. Todo en CSS (más un <animateMotion> para la proa): sin JS, y con
-// "reducir movimiento" se ve directo el estado final.
+// La entrada: un rumbo que llega a la marca. Detrás, curvas de nivel finas como las de una
+// carta náutica, concéntricas alrededor del destino. Al cargar, una línea naranja con su proa
+// entra desde abajo, da una curva amplia y se funde en el trazo superior de la G del logo; la G
+// se completa, engorda hasta ser la marca y se posa el cuadrado naranja. La llegada manda una
+// onda que recorre las curvas de nivel hacia afuera; después el cuadrado late como un faro.
+// Todo CSS (más un <animateMotion> para la proa): sin JS, y con "reducir movimiento" se ve el final.
 const en = Astro.currentLocale === "en";
 
 const t = en
@@ -15,14 +15,6 @@ const t = en
       cta: "Tell us about your project",
       ver: "See what we build",
       datos: ["The first call is free.", "Fixed price for each stage.", "The people who answer are the people who code."],
-      puntos: [
-        ["Orders over WhatsApp", "Ordering portal"],
-        ["Stock in a spreadsheet", "Stock always up to date"],
-        ["Payments nobody matches", "Automatic reconciliation"],
-        ["Machines with no data", "Connected sensors"],
-      ],
-      boca: ["One system,", "built around you."],
-      aria: "A course line goes through orders over WhatsApp, stock in a spreadsheet, unmatched payments and machines with no data, turns each one into its solution and ends in the Gavia logo: one system, built around you.",
     }
   : {
       h1a: "Le damos rumbo a tu empresa",
@@ -31,49 +23,43 @@ const t = en
       cta: "Contanos tu proyecto",
       ver: "Ver lo que construimos",
       datos: ["La primera charla es gratis.", "Precio cerrado por etapa.", "Te responde el mismo equipo que programa."],
-      puntos: [
-        ["Pedidos por WhatsApp", "Portal de pedidos"],
-        ["Stock en un Excel", "Stock siempre al día"],
-        ["Cobros sin conciliar", "Conciliación automática"],
-        ["Máquinas sin datos", "Sensores conectados"],
-      ],
-      boca: ["Un solo sistema,", "hecho a tu medida."],
-      aria: "Una línea de rumbo pasa por pedidos por WhatsApp, stock en un Excel, cobros sin conciliar y máquinas sin datos, convierte cada uno en su solución y termina en el logo de Gavia: un solo sistema, hecho a tu medida.",
     };
 
-// Carta de 800 × 640. El rumbo: entra por abajo a la izquierda y bordea en zigzag.
-// lado: dónde va el rótulo respecto del punto; las clases "m-" lo cambian en el celular.
-const W = 800, H = 640;
-const inicio: [number, number] = [-60, 650];
-const puntos = [
-  { x: 120, y: 470, lado: "der" },
-  { x: 70, y: 230, lado: "izq m-abajo" },
-  { x: 330, y: 120, lado: "arriba" },
-  { x: 600, y: 190, lado: "der m-izq" },
-];
-// La G del logo (viewBox 48, trazo "M40 9H9v30h30V26H26"), a escala 9 y corrida a (400, 249).
-const S = 9, OX = 400, OY = 249;
-const g = ([x, y]: number[]) => [OX + x * S, OY + y * S] as [number, number];
+// Plano de 800 × 640 (columna derecha); las curvas se salen del plano y cubren toda la portada.
+const C = [440, 320]; // el destino
+// La G del logo (viewBox 48, trazo "M40 9H9v30h30V26H26") a escala 5, centrada en el destino.
+const S = 5;
+const OX = C[0] - 24.5 * S, OY = C[1] - 24 * S;
+const g = ([x, y]: number[]) => [OX + x * S, OY + y * S];
 const marca = [[40, 9], [9, 9], [9, 39], [39, 39], [39, 26], [26, 26]].map(g);
+const dMarca = "M" + marca.map((p) => p.join(" ")).join("L");
 const cuadro = { x: OX + 20 * S, y: OY + 21 * S, l: 11 * S };
+const [ax, ay] = marca[0];
+// El rumbo: entra por abajo a la izquierda, sube en una curva amplia y llega en horizontal al
+// trazo superior de la G, que sigue en la misma dirección: la línea se vuelve la marca.
+const dRuta = `M-40 800C40 460 210 120 500 108C610 104 650 ${ay} ${ax + 60} ${ay}L${ax} ${ay}`;
 
-const ruta = [inicio, ...puntos.map((p) => [p.x, p.y] as [number, number]), marca[0]];
-const d = (pts: [number, number][]) => "M" + pts.map((p) => p.join(" ")).join("L");
-const largo = (pts: [number, number][]) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
-const lRuta = largo(ruta), lMarca = largo(marca), total = lRuta + lMarca;
+// Curvas de nivel: anillos irregulares alrededor del destino, cada uno un poco distinto.
+const anillos = Array.from({ length: 26 }, (_, k) => {
+  const R = 150 + k * 34;
+  const n = 48;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const r = R * (1 + 0.07 * Math.sin(2 * a + 0.6 + k * 0.13) + 0.04 * Math.sin(3 * a + 2.1 - k * 0.21));
+    return [C[0] + r * Math.cos(a) * 1.15, C[1] + r * Math.sin(a)];
+  });
+  // Curva suave: cada punto es control y la curva pasa por los puntos medios.
+  const mid = (p: number[], q: number[]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const f = (p: number[]) => `${p[0].toFixed(0)} ${p[1].toFixed(0)}`;
+  let d = `M${f(mid(pts[n - 1], pts[0]))}`;
+  for (let i = 0; i < n; i++) d += `Q${f(pts[i])} ${f(mid(pts[i], pts[(i + 1) % n]))}`;
+  return d + "Z";
+});
 
-// Tiempos (s): la proa avanza a velocidad constante; cada punto se marca cuando ella llega.
-const T0 = 0.5, DUR = 3.4;
-const tRuta = (DUR * lRuta) / total;
-const llegada = puntos.map((_, i) => T0 + (DUR * largo(ruta.slice(0, i + 2))) / total);
-const fin = T0 + DUR;
-
-const pct = (v: number, de: number) => `${((v / de) * 100).toFixed(3)}%`;
-// Sondas y curvas de nivel: el detalle que hace que se lea como carta y no como gráfico.
-const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, "23"], [30, 120, "9"], [720, 90, "27"], [380, 420, "16"]];
+const T0 = 0.4, DUR = 2.6; // la proa recorre ruta y G a velocidad constante
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title" style={`--t0:${T0}s;--tr:${tRuta.toFixed(3)}s;--tm:${(DUR - tRuta).toFixed(3)}s;--fin:${fin.toFixed(3)}s`}>
+<section class="hero" id="top" aria-labelledby="hero-title" style={`--t0:${T0}s;--dur:${DUR}s`}>
   <div class="wrap grid">
     <div class="copy">
       <h1 id="hero-title">
@@ -89,43 +75,27 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
       </ul>
     </div>
 
-    <figure class="carta" role="img" aria-label={t.aria}>
-      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        <g class="fondo">
-          <path d="M0 360 C120 330 180 280 260 300 S420 380 470 300 S560 170 800 210" />
-          <path d="M0 250 C90 220 140 160 230 180 S380 250 430 170 S560 40 800 90" />
-          {sondas.map(([x, y, n]) => <text x={x} y={y}>{n}</text>)}
+    <div class="carta" aria-hidden="true">
+      <svg viewBox="0 0 800 640">
+        <g class="niveles">
+          {anillos.map((d, k) => <path d={d} style={`--k:${k}`} />)}
         </g>
-        <path class="ruta" d={d(ruta)} pathLength="1" />
-        <path class="g" d={d(marca)} />
-        <path class="traza" d={d(marca)} pathLength="1" />
-        {puntos.map((p, i) => <rect class="wp" x={p.x - 7} y={p.y - 7} width="14" height="14" style={`--d:${llegada[i].toFixed(3)}s`} />)}
+        <path class="ruta" d={dRuta + dMarca.replace("M", "L")} pathLength="1" />
+        <path class="g" d={dMarca} />
         <rect class="faro" x={cuadro.x} y={cuadro.y} width={cuadro.l} height={cuadro.l} />
         <rect class="cuadro" x={cuadro.x} y={cuadro.y} width={cuadro.l} height={cuadro.l} />
         <g class="proa">
-          <path d="M-9 -7 L9 0 L-9 7 Z" />
-          <animateMotion dur={`${DUR}s`} begin={`${T0}s`} fill="freeze" rotate="auto" path={d([...ruta, ...marca.slice(1)])} />
+          <path d="M-8 -6L8 0L-8 6Z" />
+          <animateMotion dur={`${DUR}s`} begin={`${T0}s`} fill="freeze" rotate="auto" path={dRuta + dMarca.replace("M", "L")} />
         </g>
       </svg>
-      {
-        puntos.map((p, i) => (
-          <p class:list={["rotulo", p.lado]} style={`left:${pct(p.x, W)};top:${pct(p.y, H)};--d:${llegada[i].toFixed(3)}s`} aria-hidden="true">
-            <span class="antes">{t.puntos[i][0]}</span>
-            <span class="despues">{t.puntos[i][1]}</span>
-          </p>
-        ))
-      }
-      <p class="boca" style={`left:${pct(marca[4][0] - 236, W)};top:${pct(marca[0][1] + 44, H)}`} aria-hidden="true">
-        {t.boca[0]}<br />{t.boca[1]}
-      </p>
-    </figure>
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
-    --grid: rgb(255 255 255 / 0.045);
-    --tenue: rgb(255 255 255 / 0.5);
+    --llega: calc(var(--t0) + var(--dur));
     position: relative;
     isolation: isolate;
     display: grid;
@@ -133,28 +103,8 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
     min-height: calc(100svh - 72px);
     padding-block: clamp(40px, 6vh, 72px);
     color: var(--on-navy);
-    background:
-      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 96px 96px,
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 96px 96px,
-      var(--navy);
+    background: var(--navy);
     overflow: hidden;
-  }
-  /* El marco graduado de una carta náutica: filete y escala en tramos alternados. */
-  .hero::before {
-    --esc: rgb(255 255 255 / 0.16);
-    content: "";
-    position: absolute;
-    inset: 14px;
-    z-index: -1;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    outline: 1px solid rgb(255 255 255 / 0.08);
-    outline-offset: -7px;
-    background:
-      repeating-linear-gradient(90deg, var(--esc) 0 48px, transparent 48px 96px) top / 100% 6px no-repeat,
-      repeating-linear-gradient(90deg, var(--esc) 0 48px, transparent 48px 96px) bottom / 100% 6px no-repeat,
-      repeating-linear-gradient(180deg, var(--esc) 0 48px, transparent 48px 96px) left / 6px 100% no-repeat,
-      repeating-linear-gradient(180deg, var(--esc) 0 48px, transparent 48px 96px) right / 6px 100% no-repeat;
-    pointer-events: none;
   }
 
   .grid {
@@ -163,10 +113,14 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
     align-items: center;
     gap: clamp(24px, 4vw, 72px);
   }
+  .copy {
+    position: relative;
+    z-index: 1;
+  }
 
   h1 {
     margin: 0;
-    font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+    font-size: clamp(2.6rem, 4.4vw, 4.4rem);
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: -0.035em;
@@ -224,10 +178,8 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
     background: var(--signal);
   }
 
-  /* La carta. Los rótulos son HTML encima del SVG, en porcentajes del mismo plano. */
   .carta {
     position: relative;
-    margin: 0;
     aspect-ratio: 800 / 640;
   }
   svg {
@@ -237,40 +189,28 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
     height: 100%;
     overflow: visible;
   }
-  .fondo path {
+  .niveles path {
     fill: none;
-    stroke: rgb(255 255 255 / 0.1);
-    stroke-width: 1.5;
-    stroke-dasharray: 2 7;
+    stroke: var(--on-navy);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    /* Más marcadas cerca del destino, casi nada en los bordes. */
+    opacity: calc(0.13 - var(--k) * 0.004);
   }
-  .fondo text {
-    fill: rgb(255 255 255 / 0.22);
-    font: italic 500 15px var(--body);
+  .ruta {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    /* Después de llegar queda como estela, para que la marca no parezca colgada de un hilo. */
+    opacity: 0.35;
   }
   .g {
     fill: none;
     stroke: var(--on-navy);
-    stroke-width: 49.5;
+    stroke-width: 27.5;
     stroke-linecap: square;
-  }
-  .ruta,
-  .traza {
-    fill: none;
-    stroke: var(--signal);
-    stroke-width: 3;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-  }
-  .ruta {
-    stroke-dashoffset: 0;
-  }
-  .traza {
-    opacity: 0;
-  }
-  .wp {
-    fill: var(--on-navy);
-    stroke: var(--on-navy);
-    stroke-width: 2;
   }
   .cuadro {
     fill: var(--signal);
@@ -278,7 +218,7 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
   .faro {
     fill: none;
     stroke: var(--signal);
-    stroke-width: 3;
+    stroke-width: 2;
     opacity: 0;
     transform-box: fill-box;
     transform-origin: center;
@@ -288,125 +228,53 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
     opacity: 0;
   }
 
-  .rotulo,
-  .boca {
-    position: absolute;
-    margin: 0;
-    font-size: clamp(0.75rem, 1.05vw, 0.9375rem);
-    line-height: 1.3;
-    white-space: nowrap;
-    /* Halo del color del mar, como en las cartas: el texto se lee aunque lo cruce la línea. */
-    text-shadow: 0 0 4px var(--navy), 0 0 8px var(--navy), 0 0 12px var(--navy);
-  }
-  .rotulo span {
-    display: block;
-  }
-  .antes {
-    color: var(--tenue);
-    text-decoration: line-through;
-    text-decoration-color: var(--tenue);
-    text-decoration-thickness: 1.5px;
-  }
-  .despues {
-    font-weight: 700;
-    color: var(--on-navy);
-  }
-  .rotulo.der {
-    translate: 1.6em -50%;
-  }
-  .rotulo.izq {
-    translate: calc(-100% - 1.2em) -50%;
-    text-align: right;
-  }
-  .rotulo.arriba {
-    translate: -30% calc(-100% - 1.1em);
-  }
-  .boca {
-    font-size: clamp(0.8125rem, 1.2vw, 1.0625rem);
-    font-weight: 600;
-    color: var(--paper-soft);
-  }
-
-  /* La función: rumbo, puntos, G, marca y faro. Sin animación queda todo en su estado final. */
+  /* La función. Sin animación queda todo en su estado final. */
   @media (prefers-reduced-motion: no-preference) {
     .ruta {
-      animation: trazar var(--tr) linear var(--t0) backwards;
-    }
-    .traza {
-      animation: trazar-g calc(var(--tm) + 0.7s) linear calc(var(--t0) + var(--tr)) both;
+      animation:
+        trazar var(--dur) linear var(--t0) backwards,
+        apagar 1.2s ease var(--llega) backwards;
     }
     .proa {
-      animation: proa calc(var(--fin) - var(--t0)) linear var(--t0) both;
-    }
-    .wp {
-      animation: llegar 300ms var(--ease-out) var(--d) backwards;
-    }
-    .antes {
-      animation: tachar 400ms ease var(--d) backwards;
-    }
-    .despues {
-      animation: aparecer 500ms var(--ease-out) calc(var(--d) + 0.15s) backwards;
+      animation: proa var(--dur) linear var(--t0) both;
     }
     .g {
-      animation: engordar 800ms var(--ease-out) var(--fin) backwards;
+      animation: engordar 700ms var(--ease-out) var(--llega) backwards;
     }
     .cuadro {
       transform-box: fill-box;
       transform-origin: center;
-      animation: posar 500ms var(--ease-out) calc(var(--fin) + 0.1s) backwards;
+      animation: posar 450ms var(--ease-out) calc(var(--llega) + 0.25s) backwards;
     }
-    .boca {
-      animation: aparecer 600ms var(--ease-out) calc(var(--fin) + 0.5s) backwards;
+    /* La onda de la llegada: cada curva se ilumina un instante, del centro hacia afuera. */
+    .niveles path {
+      animation: onda 1.4s ease-out calc(var(--llega) + 0.35s + var(--k) * 0.05s);
     }
     .faro {
-      animation: faro 4s var(--ease-out) calc(var(--fin) + 1.2s) infinite;
+      animation: faro 4s var(--ease-out) calc(var(--llega) + 1.6s) infinite;
     }
   }
   @keyframes trazar {
     from {
       stroke-dashoffset: 1;
+      opacity: 0.95;
+    }
+    to {
+      opacity: 0.95;
     }
   }
-  /* La traza fina de la G se dibuja y se apaga mientras la marca engorda debajo. */
-  @keyframes trazar-g {
-    0% {
-      stroke-dashoffset: 1;
-      opacity: 1;
-    }
-    80% {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-    100% {
-      stroke-dashoffset: 0;
-      opacity: 0;
+  @keyframes apagar {
+    from {
+      opacity: 0.95;
     }
   }
   @keyframes proa {
     0%,
-    96% {
+    97% {
       opacity: 1;
     }
     100% {
       opacity: 0;
-    }
-  }
-  @keyframes llegar {
-    from {
-      fill: transparent;
-      stroke: rgb(255 255 255 / 0.5);
-    }
-  }
-  @keyframes tachar {
-    from {
-      color: var(--on-navy);
-      text-decoration-color: transparent;
-    }
-  }
-  @keyframes aparecer {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
     }
   }
   @keyframes engordar {
@@ -419,15 +287,20 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
       transform: scale(0);
     }
   }
+  @keyframes onda {
+    20% {
+      opacity: calc(0.4 - var(--k) * 0.012);
+    }
+  }
   @keyframes faro {
     0% {
-      opacity: 0.7;
+      opacity: 0.8;
       transform: scale(1);
     }
     70%,
     100% {
       opacity: 0;
-      transform: scale(2.2);
+      transform: scale(2.4);
     }
   }
 
@@ -451,35 +324,11 @@ const sondas = [[210, 330, "14"], [430, 260, "18"], [250, 610, "11"], [520, 60, 
     }
     .grid {
       grid-template-columns: 1fr;
-      gap: 48px;
+      gap: 24px;
     }
     .carta {
-      width: min(100%, 640px);
+      width: min(100%, 560px);
       justify-self: center;
-    }
-  }
-  @media (max-width: 640px) {
-    .hero::before {
-      inset: 8px;
-    }
-    .carta {
-      width: auto;
-      justify-self: stretch;
-      margin-inline: calc(-1 * var(--gutter) + 8px);
-    }
-    .rotulo {
-      font-size: 0.6875rem;
-    }
-    .rotulo.m-izq {
-      translate: calc(-100% - 1.2em) -50%;
-      text-align: right;
-    }
-    .rotulo.m-abajo {
-      translate: 0.9em 1.2em;
-      text-align: left;
-    }
-    .boca {
-      display: none;
     }
   }
 </style>
